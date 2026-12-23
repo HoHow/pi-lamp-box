@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主機盒：樹莓派＋變壓器＋警示燈＋按鈕（3D 列印）</title>
+<style>
+  :root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#f8fafc;--blue:#2563eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 50px}
+  h1{font-size:26px;margin:4px 0 6px}
+  h2{font-size:19px;margin:30px 0 10px;padding-left:10px;border-left:5px solid var(--blue)}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#e5e7eb;color:#374151;margin-right:6px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .warn{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px 16px}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .big3 b{font-size:17px}
+  .main{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+  canvas{width:100%;display:block;border-radius:10px;background:#f1f5f9;cursor:grab;touch-action:none}
+  .btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+  .btn.on{background:#1e293b;color:#fff;border-color:#1e293b}
+  .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .row:last-child{border-bottom:0}
+  .row input[type=number]{width:74px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;text-align:right}
+  .grp{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 2px}
+  table{border-collapse:collapse;width:100%;background:#fff}
+  th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-size:14px;vertical-align:top}
+  th{background:#f1f5f9}
+  ol li,ul li{margin-bottom:4px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin:0 3px 0 8px}
+  #autotest{display:none;margin-top:20px}
+  @media (max-width:900px){.main,.big3{grid-template-columns:1fr}}
+  body:not(.in) .o-in, body:not(.side) .o-side, body:not(.lid) .o-lid{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="tag">樹莓派 5 ＋ 繼電器板 ＋ 變壓器 ＋ 日機警示燈 ＋ 按鈕</span><span class="tag">2026-12-23</span>
+<h1>主機盒（3D 列印）</h1>
+
+<div class="big3">
+  <div class="box"><b>全部裝進一個盒子</b><br>前半放變壓器，後半放樹莓派（連同紅白外殼）和繼電器板，中間有隔板。<span class="o-in">警示燈的底座鎖在盒底，燈桿從蓋子穿出來，按鈕在蓋子上。</span><span class="o-side">警示燈鎖在右後方的燈座上，按鈕在蓋子上。</span><span class="o-lid">警示燈和按鈕鎖在蓋子上。</span></div>
+  <div class="box"><b>裝好後 <span id="outTxt"></span></b><br>寬 × 深 × 盒高。加上警示燈總高約 <span id="tallTxt"></span> mm。列印平台至少要 <span id="bedTxt"></span> mm。</div>
+  <div class="box"><div class="o-in"><b>蓋子後面有一片補片</b><br>燈頭比孔大，蓋子要開槽到後緣才套得進燈桿。套好後用補片蓋住，2 顆 M3 螺絲鎖。</div><div class="o-side"><b>燈座另外印一件</b><br>壓在盒子伸出來的一片舌頭上，用 2 顆 M3 螺絲鎖住。開蓋子時燈不用動。</div><div class="o-lid"><b>蓋子用 4 顆螺絲鎖</b><br>警示燈有 24 公分高，蓋子只靠卡的會被扳開，所以四個角鎖 M3 螺絲。</div></div>
+</div>
+<p class="small muted" style="margin:8px 0 0">變壓器整顆放進去、不用拆：電源插頭從左邊的窗直接插上去，盒子裡只有 24V 的線。三個版本的比較和擬真畫面看<a href="index.html">選版本</a>。</p>
+
+<h2>1. 轉轉看（按住拖曳可以轉）</h2>
+<div class="main">
+  <div class="box">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn" data-view="inside">看裡面</button>
+      <button class="btn" data-view="whole">裝好的樣子</button>
+      <button class="btn o-side" data-view="seat">燈座怎麼接</button>
+      <button class="btn o-in" data-view="cap">補片怎麼蓋</button>
+      <button class="btn" data-view="top">蓋子的孔</button>
+      <button class="btn" data-view="usb">插頭／USB 那面</button>
+      <button class="btn" data-view="power">電源／HDMI 那面</button>
+    </div>
+    <canvas id="cv" width="1560" height="1040"></canvas>
+    <div class="small muted" style="margin-top:6px">
+      <span class="sw" style="background:#cbd5e1;margin-left:0"></span>盒身
+      <span class="sw" style="background:#60a5fa"></span>蓋子
+      <span class="sw" style="background:#c8102e"></span>紅白外殼
+      <span class="sw" style="background:#16a34a"></span>樹莓派
+      <span class="sw" style="background:#1e3a8a"></span>繼電器板
+      <span class="sw" style="background:#37373c"></span>變壓器
+      <span class="sw" style="background:#dc2626"></span>警示燈
+      <span class="sw" style="background:#22c55e"></span>按鈕
+      　零件是示意的方塊，只有盒身、蓋子<span class="o-side">、燈座</span><span class="o-in">、補片</span>會印出來。
+    </div>
+  </div>
+  <div class="box">
+    <div class="grp">警示燈放哪裡</div>
+    <div class="row"><select id="lampPos" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font:inherit"><option value="in">底座在盒子裡，燈桿穿出蓋子</option><option value="side">盒子旁邊，貼近桌面</option><option value="lid">蓋子上</option></select></div>
+    <div class="grp">要你量的（mm）</div>
+    <div class="row">按鈕螺牙直徑 <input type="number" data-p="btnD" step="0.5" min="16"></div>
+    <div class="row">盒內高度 <input type="number" data-p="IH" step="1" min="55"></div>
+    <div class="row">外殼右邊的空間 <input type="number" data-p="free" step="0.5" min="64"></div>
+    <div class="grp">盒子</div>
+    <div class="row">壁厚 <input type="number" data-p="wall" step="0.4" min="1.6"></div>
+    <div class="row">外殼長 <input type="number" data-p="caseL" step="0.5" min="90"></div>
+    <div class="row">外殼寬 <input type="number" data-p="caseW" step="0.5" min="60"></div>
+    <div class="row">警示燈出線孔 <input type="number" data-p="cableW" step="1" min="6"></div>
+    <div class="grp">變壓器</div>
+    <div class="row">長 <input type="number" data-p="psuL" step="0.5" min="80"></div>
+    <div class="row">寬 <input type="number" data-p="psuW" step="0.5" min="40"></div>
+    <div class="row">高 <input type="number" data-p="psuH" step="0.5" min="20"></div>
+    <div class="row">插頭的窗 寬 <input type="number" data-p="acW" step="1" min="20"></div>
+    <div class="row">蓋子鬆緊（每邊間隙）<input type="number" data-p="lidGap" step="0.05" min="0.1"></div>
+    <div class="grp">選項</div>
+    <div class="row"><label><input type="checkbox" data-c="vents"> 散熱縫</label></div>
+    <div class="row"><label><input type="checkbox" data-c="ears"> 固定耳（鎖在桌面或牆上）</label></div>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <button class="btn primary" id="dlBody">下載 盒身 STL</button>
+      <button class="btn primary" id="dlLid">下載 蓋子 STL</button>
+      <button class="btn primary o-in" id="dlCap">下載 補片 STL</button>
+      <button class="btn primary o-side" id="dlSeat">下載 燈座 STL</button>
+      <button class="btn" id="reset">回到預設尺寸</button>
+    </div>
+    <div class="small muted" style="margin-top:8px">下載的檔案會照上面的尺寸產生。</div>
+  </div>
+</div>
+
+<h2>2. 哪些尺寸是查到的、哪些是估的</h2>
+<div class="box">
+  <table>
+    <tr><th>項目</th><th>用的數字</th><th>來源</th></tr>
+    <tr><td>警示燈底座的螺絲孔</td><td>4 個 ø5.5，排成 54 × 54 mm 的正方形；底座寬 70；總高 243</td><td>✅ 日機官網尺寸圖</td></tr>
+    <tr><td>樹莓派 5 的板子與固定孔</td><td>85 × 56；孔距 58 × 49、離邊 3.5、孔徑 2.7</td><td>✅ 樹莓派官方機構圖</td></tr>
+    <tr><td>變壓器</td><td>110 × 65 × 40，四周各留 1</td><td>✅ 你量的</td></tr>
+    <tr><td>變壓器的電源插座位置</td><td>24V 線的對面那一端、正中央，窗開 36 × 36</td><td>✅ 你的照片</td></tr>
+    <tr><td>樹莓派紅白外殼</td><td>98.5 × 70.3（最寬處）</td><td>✅ 樹莓派官方產品說明（寫明是大約值）。每邊留 0.4 以上</td></tr>
+    <tr><td>外殼上插孔的位置</td><td>板子頂面離桌面 8.1、記憶卡端離外殼邊 8.1</td><td>🟡 從官方圖按比例量的，約 ±0.5。盒子的窗都開得比孔大</td></tr>
+    <tr><td>繼電器板</td><td>65.15 × 56.21</td><td>✅ Waveshare 官網尺寸圖</td></tr>
+    <tr><td>按鈕螺牙直徑</td><td>孔開 24.6。照片讀到約 22～24</td><td>🟡 你 12-23 的尺規照片。照片有視角誤差，所以孔取大的那個值，22 或 24 都穿得過，螺帽（約 30）和外圈（約 45）都蓋得住</td></tr>
+    <tr><td>按鈕在面板下面的長度</td><td>約 54（先前寫 48 是讀錯尺）</td><td>🟡 你 12-23 的尺規照片</td></tr>
+    <tr><td>按鈕外圈直徑</td><td>約 41～45</td><td>🟡 你 12-23 的尺規照片</td></tr>
+    <tr><td>外殼＋繼電器板的高度</td><td>約 37～42（估）</td><td>🟡 沒量也沒關係：盒內高度 65 以上，還有 20 以上的空間</td></tr>
+    <tr><td>警示燈的線從哪裡出來</td><td>底座正下方中央<span class="o-in">，底座墊高 15，線從底下往前走到端子台</span><span class="o-side">，往下進燈座，再穿過盒子右牆的孔進去</span><span class="o-lid">，開 14 × 14 的孔，裝好後被底座蓋住</span></td><td>✅ 你的照片 看得到線從底座中央出來</td></tr>
+  </table>
+</div>
+
+<h2>3. 請你確認 2 件事</h2>
+<div class="note">
+  <ol style="margin:0;padding-left:20px">
+    <li><b>你的印表機平台多大。</b>最大的一件長約 <span id="bedTxt2"></span> mm。平台 220 × 220 以上都沒問題；180 × 180 的話跟我說，我幫你切成兩段。</li>
+    <li><b>盒子放哪裡。</b><span class="o-in">放桌上的話，底部貼止滑墊就好；怕被碰到再勾「固定耳」鎖住。</span><span class="o-side">放桌上的話，底部貼止滑墊就好；怕被碰到再勾「固定耳」鎖住。</span><span class="o-lid">放桌上的話，燈很高容易被碰倒，建議勾「固定耳」鎖住，或底部貼止滑墊。</span></li>
+  </ol>
+</div>
+
+<h2>4. 要買的螺絲</h2>
+<div class="box">
+  <table>
+    <tr><th>用途</th><th>規格</th><th>數量</th></tr>
+    <tr><td>鎖蓋子</td><td>M3 × 10 自攻螺絲（直接鎖進塑膠）</td><td>4</td></tr>
+    <tr class="o-in"><td>鎖警示燈</td><td>M5 × 20 自攻螺絲（直接鎖進盒底四根柱子）</td><td>4</td></tr>
+    <tr class="o-in"><td>鎖補片</td><td>M3 × 8 自攻螺絲</td><td>2</td></tr>
+    <tr class="o-side"><td>鎖警示燈</td><td>M5 × 20 自攻螺絲（直接鎖進燈座的四根柱子）</td><td>4</td></tr>
+    <tr class="o-side"><td>燈座鎖在盒子上</td><td>M3 × 8 自攻螺絲</td><td>2</td></tr>
+    <tr class="o-lid"><td>鎖警示燈</td><td>M5 × 12 螺絲＋螺帽＋墊片（螺帽在蓋子裡面）</td><td>4 組</td></tr>
+    <tr><td>固定耳（有勾才要）</td><td>M4 螺絲</td><td>4</td></tr>
+  </table>
+  <p class="small muted" style="margin-bottom:0">孔都是方形的（這個產生器只能畫直角）。螺絲和按鈕都穿得過去，方孔會被螺絲頭、墊片、按鈕外圈蓋住，外面看不到。</p>
+</div>
+
+<h2>5. 列印與組裝</h2>
+<div class="box">
+  <table>
+    <tr><th>項目</th><th>建議</th></tr>
+    <tr><td>擺放</td><td>盒身底朝下；蓋子平的那面朝下<span class="o-side">；燈座底朝下</span><span class="o-in">；補片平的那面朝下</span>（STL 已擺好）。都不用支撐，USB 窗上緣是 54 mm 的橋接，印出來可能略垂，不影響使用</td></tr>
+    <tr><td>設定</td><td>層高 0.2、牆 3 圈、填充 20%；<span class="o-in">盒身底部的四根柱子要撐燈，牆開到 4 圈</span><span class="o-side">燈座要撐燈，填充開到 40%</span><span class="o-lid">蓋子要撐燈，填充可以開到 30%</span></td></tr>
+    <tr><td>材料</td><td>PETG</td></tr>
+    <tr><td>組裝順序</td><td>① 樹莓派連同紅白外殼整個放進盒底的擋片裡，不用拆、不用鎖螺絲　<span class="o-in">② 警示燈的線從底座下面往前拉到端子台，再把底座鎖上盒底四根柱子；按鈕鎖上蓋子</span><span class="o-side">② 燈座鎖上盒子，警示燈的線穿過右牆的孔，再把警示燈鎖上燈座；按鈕鎖上蓋子</span><span class="o-lid">② 警示燈、按鈕鎖上蓋子</span>　③ 變壓器放進前半格，24V 線接到端子台　④ 其他線接好，電源線、HDMI 線從側面缺口放進去　<span class="o-in">⑤ 蓋子舉高約 5.5 公分，從前面往後推，讓槽套進燈桿，再放下來鎖四個角，蓋上補片，</span><span class="o-side">⑤ 蓋上、鎖四個角，</span><span class="o-lid">⑤ 蓋上、鎖四個角，</span>最後才從左邊的窗插上電源插頭</td></tr>
+  </table>
+</div>
+
+<h2>6. 這一版沒做的</h2>
+<div class="box small">
+  <ul style="margin:0;padding-left:20px">
+    <li>端子台沒有固定座，放在樹莓派右邊的空位，用雙面膠黏在盒底。</li>
+    <li>紅白外殼原本的風扇已經拆掉（照片上沒有），官方也提醒外殼不要蓋住。放進盒子後會更悶，裝好要從遠端量樹莓派的溫度，太高就在盒子上加風扇孔。</li>
+    <li>變壓器通電會熱，跟樹莓派在同一個盒子裡。前面、右邊、後面都有散熱縫，中間有隔板，裝好後要一起量溫度。</li>
+    <li class="o-in">記憶卡被警示燈底座擋在下面，要換記憶卡得先鬆開底座的 4 顆螺絲。</li>
+    <li class="o-side">記憶卡在按鈕區那一側，打開蓋子就拿得到，盒外沒有開孔。</li>
+    <li class="o-lid">記憶卡在按鈕區那一側，打開蓋子就拿得到，盒外沒有開孔。</li>
+    <li>邊角是直角，沒有倒圓角。</li>
+  </ul>
+</div>
+
+<div id="autotest" class="box"></div>
+</div>
+
+<script src="psu_box.js"></script>
+<script src="pi_box.js"></script>
+<script>
+const Base = PsuBox, Box = PiBox;
+let P = Box.defaults(new URLSearchParams(location.search).get('pos') || 'in');
+let D, body, lid, seat, cap, G, bodyOps, lidOps;
+const VIEWS = {
+  inside: { yaw: -0.45, pitch: 0.95, lidOn: false, parts: ['case', 'pi', 'hat', 'psu'] },
+  whole:  { yaw: -0.6, pitch: 0.35, lidOn: true, parts: ['case', 'pi', 'hat', 'psu', 'lamp', 'btn'] },
+  seat:   { yaw: -0.75, pitch: 0.6, lidOn: false, parts: ['case', 'pi', 'hat', 'psu'], gap: 34 },
+  cap:    { yaw: 2.6, pitch: 0.75, lidOn: true, parts: ['lamp', 'btn'], capGap: 45 },
+  top:    { yaw: -0.5, pitch: 1.15, lidOn: true, parts: [] },
+  usb:    { yaw: 1.3, pitch: 0.3, lidOn: true, parts: ['case', 'pi', 'hat', 'psu'] },
+  power:  { yaw: 2.75, pitch: 0.35, lidOn: true, parts: ['case', 'pi', 'hat', 'psu'] }
+};
+const COLORS = { case: [200, 40, 60], psu: [55, 55, 60], pi: [22, 163, 74], hat: [30, 58, 138], lamp: [220, 38, 38], btn: [34, 197, 94] };
+let cam = { ...VIEWS.inside }, viewName = 'inside';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const f1 = n => (Math.round(n * 10) / 10).toString();
+
+function rebuild() {
+  D = Box.dims(P);
+  bodyOps = Box.bodyOps(P); lidOps = Box.lidOps(P);
+  body = Base.build(bodyOps); lid = Base.build(lidOps); seat = D.side ? Base.build(Box.seatOps(P)) : null;
+  cap = D.inside ? Base.build(Box.capOps(P)) : null;
+  for (const k of ['in', 'side', 'lid']) document.body.classList.toggle(k, P.lampPos === k);
+  const g = Box.ghosts(P); G = {};
+  for (const k in g) G[k] = Base.build(g[k]);
+  const earExtra = P.ears ? 2 * Base.EAR.d : 0, wide = Math.max(D.LW, D.OW + earExtra), tall = D.OH + P.lidT, big = Math.max(D.LL, body.max[0] - body.min[0]);
+  document.getElementById('outTxt').textContent = `${f1(D.fullL)} × ${f1(wide)} × ${f1(tall)} mm`;
+  document.getElementById('tallTxt').textContent = Math.round(D.lampZ + Box.LAMP.height);
+  document.getElementById('bedTxt').textContent = `${Math.ceil(big)} × ${Math.ceil(wide)}`;
+  document.getElementById('bedTxt2').textContent = Math.ceil(big);
+  draw();
+}
+
+function sceneItems() {
+  const items = [{ mesh: body, color: [203, 213, 225] }];
+  if (seat) items.push({ mesh: seat, color: [148, 163, 184], xf: (x, y, z) => [x + D.seatX + (cam.gap || 0), y + D.seatY, z] });
+  if (cap && cam.lidOn) items.push({ mesh: cap, color: [251, 191, 36], flip: true,
+    xf: (x, y, z) => [x + Box.capX(P) - D.off, D.OW + D.off - y + (cam.capGap || 0), D.OH + P.lidT + Box.IN.capT - z] });
+  for (const k of cam.parts) items.push({ mesh: G[k], color: COLORS[k] });
+  if (cam.lidOn) items.push({ mesh: lid, color: [96, 165, 250], flip: true,
+    xf: (x, y, z) => [x - D.off, D.OW + D.off - y, D.OH + P.lidT - z] });
+  return items;
+}
+function draw() {
+  const W = cv.width, H = cv.height, img = ctx.createImageData(W, H), px = img.data;
+  const zb = new Float32Array(W * H).fill(1e9), idb = new Int16Array(W * H).fill(-1);
+  for (let i = 0; i < W * H; i++) { px[i * 4] = 241; px[i * 4 + 1] = 245; px[i * 4 + 2] = 249; px[i * 4 + 3] = 255; }
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const tallest = cam.parts.includes('lamp') ? D.lampZ + Box.LAMP.height : D.OH + P.lidT + 10, wideX = D.side ? D.fullL + (cam.gap || 0) : D.OL;
+  const C = [wideX / 2, D.OW / 2, tallest / 2];
+  const R = 0.5 * Math.hypot(Math.max(D.LL, wideX), D.LW + (P.ears ? 28 : 0), tallest);
+  const S = Math.min(W, H) / (2 * R) * 0.97;
+  const proj = (x, y, z) => {
+    x -= C[0]; y -= C[1]; z -= C[2];
+    const x1 = x * cy - y * sy, y1 = x * sy + y * cy;
+    return [W / 2 + x1 * S, H / 2 - (y1 * sp + z * cp) * S, y1 * cp - z * sp];
+  };
+  const tri = (a, b, c, r, g, bl, id) => {
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if (Math.abs(area) < 1e-9) return;
+    const x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(W - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+    const y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), y1 = Math.min(H - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const qx = x + 0.5, qy = y + 0.5;
+      const w0 = ((b[0] - qx) * (c[1] - qy) - (b[1] - qy) * (c[0] - qx)) / area;
+      const w1 = ((c[0] - qx) * (a[1] - qy) - (c[1] - qy) * (a[0] - qx)) / area;
+      const w2 = 1 - w0 - w1;
+      if (w0 < -1e-4 || w1 < -1e-4 || w2 < -1e-4) continue;
+      const z = w0 * a[2] + w1 * b[2] + w2 * c[2], i = y * W + x;
+      if (z < zb[i]) { zb[i] = z; idb[i] = id; px[i * 4] = r; px[i * 4 + 1] = g; px[i * 4 + 2] = bl; }
+    }
+  };
+  sceneItems().forEach((it, idx) => {
+    for (const q of it.mesh.quads) {
+      let [nx, ny, nz] = Base.NORMALS[q.n];
+      if (it.flip) nz = -nz;
+      const ny1 = nx * sy + ny * cy, nx1 = nx * cy - ny * sy;
+      const nu = ny1 * sp + nz * cp, nf = ny1 * cp - nz * sp;
+      const k = Math.max(0.25, Math.min(1.05, 0.55 + 0.3 * nu - 0.25 * nf + 0.1 * nx1));
+      const p = [];
+      for (let i = 0; i < 4; i++) {
+        let x = q.v[i * 3], y = q.v[i * 3 + 1], z = q.v[i * 3 + 2];
+        if (it.xf) [x, y, z] = it.xf(x, y, z);
+        p.push(proj(x, y, z));
+      }
+      const id = idx * 6 + (it.flip && q.n > 3 ? 9 - q.n : q.n);
+      const r = it.color[0] * k, g = it.color[1] * k, b = it.color[2] * k;
+      tri(p[0], p[1], p[2], r, g, b, id); tri(p[0], p[2], p[3], r, g, b, id);
+    }
+  });
+  for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
+    const i = y * W + x;
+    if (idb[i] !== idb[i + 1] || idb[i] !== idb[i + W] || Math.abs(zb[i] - zb[i + 1]) > 1.2 && zb[i] < 1e8 && zb[i + 1] < 1e8) {
+      px[i * 4] *= 0.45; px[i * 4 + 1] *= 0.45; px[i * 4 + 2] *= 0.5;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+let drag = null, raf = 0;
+const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  cam.yaw += (e.clientX - drag[0]) * 0.008;
+  cam.pitch = Math.max(-1.4, Math.min(1.5, cam.pitch + (e.clientY - drag[1]) * 0.008));
+  drag = [e.clientX, e.clientY]; redraw();
+});
+cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; });
+function setView(name) {
+  viewName = name; cam = { ...VIEWS[name] };
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  draw();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+function syncInputs() {
+  document.querySelectorAll('[data-p]').forEach(i => i.value = P[i.dataset.p]);
+  document.getElementById('lampPos').value = P.lampPos;
+  document.querySelectorAll('[data-c]').forEach(i => i.checked = P[i.dataset.c]);
+}
+document.querySelectorAll('[data-p]').forEach(i => i.oninput = () => {
+  const v = parseFloat(i.value);
+  if (!isFinite(v) || v < (parseFloat(i.min) || 0.1) || v > 300) return;
+  P[i.dataset.p] = v; rebuild();
+});
+document.querySelectorAll('[data-c]').forEach(i => i.onchange = () => { P[i.dataset.c] = i.checked; rebuild(); });
+document.getElementById('lampPos').onchange = e => { P = Box.defaults(e.target.value); syncInputs(); rebuild(); setView('whole'); };
+document.getElementById('reset').onclick = () => { P = Box.defaults(P.lampPos); syncInputs(); rebuild(); };
+function download(mesh, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([Base.toSTL(mesh)], { type: 'model/stl' }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+document.getElementById('dlBody').onclick = () => download(body, '主機盒_盒身.stl');
+document.getElementById('dlLid').onclick = () => download(lid, '主機盒_蓋子.stl');
+document.getElementById('dlCap').onclick = () => download(cap, '主機盒_補片.stl');
+document.getElementById('dlSeat').onclick = () => download(seat, '主機盒_燈座.stl');
+
+syncInputs(); rebuild(); setView('inside');
+
+// ---------- 自我檢查 ?autotest=1 ----------
+const qs = new URLSearchParams(location.search);
+if (qs.get('view') && VIEWS[qs.get('view')]) setView(qs.get('view'));
+if (qs.get('autotest') === '1') {
+  const fails = [], check = (c, m) => { if (!c) fails.push(m); };
+  const sd = v => ({ lampPos: 'side', ...v });
+  const variants = [{}, { ears: true, IH: 76 }, { wall: 3.2, free: 80, psuL: 114 }, sd(), sd({ ears: true }), sd({ vents: false }), sd({ btnD: 28, IH: 75, free: 74, wall: 3.2 }), sd({ caseL: 100, caseW: 72, IH: 58, cableW: 8 }), sd({ psuL: 115, psuW: 70, psuH: 42, free: 71 }), sd({ seatH: 30, wall: 3.2 }), { lampPos: 'lid' }, { lampPos: 'lid', caseL: 100, caseW: 72, IH: 58, cableW: 8 }];
+  variants.forEach((v, n) => {
+    const p = Object.assign(Box.defaults(v.lampPos), v), d = Box.dims(p), w = p.wall, f = p.floor;
+    const bo = Box.bodyOps(p), lo = Box.lidOps(p), b = Base.build(bo), l = Base.build(lo);
+    check(b.badEdges === 0, `組合 ${n} 盒身沒封閉 ${b.badEdges}`);
+    check(l.badEdges === 0, `組合 ${n} 蓋子沒封閉 ${l.badEdges}`);
+    // 紅白外殼整塊（多抓 0.3）都不能碰到塑膠，四面都有東西擋住不會滑
+    for (let i = 0; i <= 40; i++) for (let j = 0; j <= 30; j++) for (const z of [0.3, 4, 7.5, 12, 24, 42])
+      check(!Base.isSolid(bo, w + d.caseX - 0.3 + i * ((p.caseL + 0.6) / 40), w + d.caseY - 0.3 + j * ((p.caseW + 0.6) / 30), f + z), `組合 ${n} 紅白外殼撞到盒身`);
+    const near = (x, y) => Base.isSolid(bo, w + x, w + y, f + 4), xr = d.caseR + 1.4, yb = d.caseY + p.caseW + 1.4, yf = d.caseY - 1.4;
+    check(near(xr, d.caseY + 12) && near(xr, d.caseY + p.caseW - 12), `組合 ${n} 外殼右邊沒有擋片`);
+    check(!near(xr, d.caseY + p.caseW / 2), `組合 ${n} 記憶卡被擋片擋住`);
+    check(near(d.caseX + 10, yb) && near(d.caseR - 8, yb) && near(d.caseX + 14, yf) && near(d.caseR - 16, yf) && near(-1, d.caseY + 35), `組合 ${n} 外殼前後左沒有擋住`);
+    // 電源、HDMI、USB、網路孔的位置在盒壁上都要是通的（官方圖：離記憶卡端 19.3、33.9、47.3）
+    for (const u of [19.3, 33.9]) for (const dx of [-5, 0, 5]) check(!Base.isSolid(bo, w + d.caseR - u + dx, d.OW - w / 2, f + 9.7) && !near(d.caseR - u + dx, yb), `組合 ${n} 電源或螢幕線孔被擋住`);
+    for (const v of [9, 26.9, 45.8]) for (const dy of [-6, 6]) for (const z of [9, 22]) check(!Base.isSolid(bo, w / 2, w + d.piY + v + dy, f + z), `組合 ${n} USB／網路孔被擋住`);
+    // 變壓器整塊（多抓 0.3）都不能碰到塑膠，插座後面要是窗，24V 線那端中央要通
+    for (let i = 0; i <= 22; i++) for (let j = 0; j <= 13; j++) for (const z of [0.3, 12, 23, 35, p.psuH])
+      check(!Base.isSolid(bo, w + p.psuX - 0.3 + i * ((p.psuL + 0.6) / 22), w + p.psuClr - 0.3 + j * ((p.psuW + 0.6) / 13), f + z), `組合 ${n} 變壓器撞到盒身`);
+    for (const dy of [-14, 0, 14]) for (const z of [5, 20, 35]) check(!Base.isSolid(bo, w / 2, w + d.psuY / 2 + dy, f + z), `組合 ${n} 插頭的窗沒開`);
+    for (const dy of [-10, 0, 10]) check(!Base.isSolid(bo, w + d.psuEnd + 2, w + d.psuY / 2 + dy, f + 20), `組合 ${n} 24V 線被擋住`);
+    check(Base.isSolid(bo, w + d.psuEnd + 2, w + 5, f + 10) && Base.isSolid(bo, w + 4, w + d.psuY - 3, f + 10), `組合 ${n} 變壓器沒有擋片`);
+    check(Base.isSolid(bo, w + 50, w + d.psuY + p.divT / 2, f + 20), `組合 ${n} 沒有隔板`);
+    check(p.divH + 8 < p.IH, `組合 ${n} 隔板頂到蓋子的肋`);
+    // 蓋子：警示燈 4 孔間距 54、按鈕孔、出線槽、四角螺絲孔對得到柱子上的孔
+    const s = d.off + w, mid = p.lidT / 2, lidAt = (x, y) => Box.lidXY(p, x, y);
+    if (d.inside) {
+      // 底座在盒內：燈的外形不能碰到蓋子、補片、盒身；補片對得上；四根柱子孔距 54；蓋子拿得起來
+      const co = Box.capOps(p), I = Box.IN, N = Box.NECK, [lx, ly] = d.lamp;
+      const inLid = (x, y, z) => Base.isSolid(lo, ...lidAt(x, y), d.OH + p.lidT - z), inCap = (x, y, z) => { const [a, b] = lidAt(x, y); return Base.isSolid(co, a - Box.capX(p), b, d.OH + p.lidT + I.capT - z); };
+      check(Base.build(co).badEdges === 0, `組合 ${n} 補片沒封閉`);
+      for (let z = d.OH - 5.9; z < d.OH + p.lidT + I.capT; z += 0.7) for (let x = -23.8; x <= 24; x += 1.4) for (let y = -14; y <= 14; y += 1.4) {
+        const h = z - d.lampZ, dw = Math.sqrt(Math.max(0, N.discR ** 2 - (h - N.discZ) ** 2));
+        if (Math.abs(x) <= dw && Math.abs(y) <= N.discT || h >= 50 && Math.hypot(x, y) <= N.r) check(!inLid(lx + x, ly + y, z) && !inCap(lx + x, ly + y, z), `組合 ${n} 燈桿碰到蓋子或補片`);
+      }
+      for (let x = -26; x <= 26; x += 1.3) for (let y = -14.5; y < 43; y += 1.3) for (let z = d.OH - 5.8; z < d.OH + 6; z += 0.8) if (inCap(lx + x, ly + y, z)) check(!inLid(lx + x, ly + y, z) && !Base.isSolid(bo, w + lx + x, w + ly + y, z), `組合 ${n} 補片碰到蓋子或盒身`);
+      for (const k of [-1, 1]) check(!inCap(lx + k * I.boss, ly + I.bossY, d.OH + p.lidT + 1) && !inLid(lx + k * I.boss, ly + I.bossY, d.OH) && inLid(lx + k * I.boss + 2.5, ly + I.bossY, d.OH - 3), `組合 ${n} 補片螺絲孔對不到`);
+      for (let x = -35; x <= 35; x += 2.5) for (let y = -35; y <= 35; y += 2.5) if (Math.hypot(Math.max(0, Math.abs(x) - 22), Math.max(0, Math.abs(y) - 22)) <= 13) check(!Base.isSolid(bo, w + lx + x, w + ly + y, d.lampZ + 2), `組合 ${n} 警示燈底座撞到盒身`);
+      for (const i of [-27, 27]) for (const j of [-27, 27]) check(!Base.isSolid(bo, w + lx + i, w + ly + j, d.lampZ - 5) && Base.isSolid(bo, w + lx + i + 4, w + ly + j, d.lampZ - 5), `組合 ${n} 盒底柱子的孔不對`);
+      check(lx - 35 > d.caseR + 1.5 && ly - 35 > d.zoneY + 21, `組合 ${n} 底座碰到外殼或端子台`);
+      check(119 - (d.OH + p.lidT - d.lampZ) > Box.BTN.depth - p.lidT + 2, `組合 ${n} 蓋子舉不夠高，拿不下來`);
+      check(d.lamp[1] - Box.LAMP.body / 2 > d.btn[1] + Box.BTN.bezel / 2 + 15, `組合 ${n} 按鈕離燈太近`);
+    } else if (!d.side) { for (const dx of [-27, 27]) for (const dy of [-27, 27]) check(!Base.isSolid(lo, ...lidAt(d.lamp[0] + dx, d.lamp[1] + dy), mid), `組合 ${n} 警示燈孔沒開`);
+    check(Base.isSolid(lo, ...lidAt(d.lamp[0] - 27, d.lamp[1]), mid), `組合 ${n} 警示燈兩孔之間應是實心`);
+    check(!Base.isSolid(lo, ...lidAt(d.lamp[0], d.lamp[1]), mid), `組合 ${n} 警示燈出線孔沒開`);
+    check(Base.isSolid(lo, ...lidAt(d.lamp[0] + 36, d.lamp[1]), mid), `組合 ${n} 警示燈底座外不該有洞`); } else {
+      // 燈座：不跟盒身重疊、四根柱子的孔距 54、兩顆螺絲上下對得到、線從底座一路通到盒內、燈不碰到蓋子
+      const so = Box.seatOps(p), S = Box.SEAT, c = S.size / 2, cy = d.seatY + c, inSeat = (x, y, z) => Base.isSolid(so, x - d.seatX, y - d.seatY, z);
+      check(Base.build(so).badEdges === 0, `組合 ${n} 燈座沒封閉`);
+      for (let x = d.OL - 0.2; x < d.OL + 14; x += 0.45) for (let y = d.seatY + 0.2; y < d.OW; y += 0.9) for (let z = 0.15; z < p.seatH; z += 0.6)
+        if (inSeat(x, y, z) && Base.isSolid(bo, x, y, z)) check(false, `組合 ${n} 燈座和盒身重疊`);
+      for (const i of [-27, 27]) for (const j of [-27, 27]) {
+        const x = w + d.lamp[0] + i, y = w + d.lamp[1] + j;
+        check(!inSeat(x, y, p.seatH - 9) && inSeat(x + 4, y, p.seatH - 9) && inSeat(x, y - 4, p.seatH - 9) && inSeat(x, y + 4, p.seatH - 9), `組合 ${n} 燈座柱子的孔不對`);
+      }
+      for (const k of [-1, 1]) {
+        const x = d.seatX + S.screwX, y = cy + k * S.screwY;
+        for (let z = S.tabT + 0.5; z < p.seatH; z += 1) check(!inSeat(x, y, z), `組合 ${n} 燈座螺絲孔上方被擋住`);
+        check(!Base.isSolid(bo, x, y, 3) && Base.isSolid(bo, x, y + 2.5, 3) && inSeat(x, y + 2.5, S.tabT + 1.5), `組合 ${n} 舌頭的螺絲孔對不到`);
+      }
+      for (let x = d.OL - w + 0.1; x < d.seatX + c; x += 0.5) for (const dy of [-3, 0, 3]) for (const z of [13, 17, 21]) check(!inSeat(x, cy + dy, z) && !Base.isSolid(bo, x, cy + dy, z), `組合 ${n} 警示燈的線被擋住`);
+      check(w + d.lamp[0] - Box.LAMP.body / 2 > d.OL + d.off + 3, `組合 ${n} 警示燈碰到蓋子`);
+      check(d.lampZ + 6 < d.OH - p.skirt, `組合 ${n} 警示燈底座頂到蓋子`);
+      for (const y of [d.seatY + 10, cy, d.seatY + 60]) check(Base.isSolid(lo, ...lidAt(d.lamp[0] - 70, y - w), mid), `組合 ${n} 蓋子不該有警示燈的孔`);
+    }
+    check(!Base.isSolid(lo, ...lidAt(d.btn[0] + p.btnD / 2 - 0.2, d.btn[1]), mid), `組合 ${n} 按鈕孔不夠大`);
+    check(Base.isSolid(lo, ...lidAt(d.btn[0] + p.btnD / 2 + 1.5, d.btn[1]), mid), `組合 ${n} 按鈕孔太大`);
+    for (const [cx, cy] of Box.cornerCenters(p)) {
+      check(!Base.isSolid(lo, ...lidAt(cx, cy), mid), `組合 ${n} 蓋子四角孔沒開`);
+      check(!Base.isSolid(bo, w + cx, w + cy, d.OH - 1), `組合 ${n} 柱子頂端應有螺絲孔`);
+      check(Base.isSolid(bo, w + cx + 2.5, w + cy + 2.5, d.OH - 1), `組合 ${n} 柱子應是實心`);
+    }
+    // 按鈕、警示燈底座、出線槽都在蓋子範圍內，而且彼此不重疊
+    if (p.lampPos === 'lid') check(d.lamp[0] + 35 < d.btn[0] - Box.BTN.bezel / 2 && d.lamp[1] - 35 > d.zoneY - 2, `組合 ${n} 警示燈底座和按鈕外圈重疊`);
+    check(d.btn[0] - 20 > d.psuEnd + 3.4 - 6 && d.btn[1] + 16 < d.zoneY - 2 + 0.01, `組合 ${n} 按鈕螺帽碰到蓋子的肋`);
+    check(d.btn[1] - 3 > d.psuY / 2 + 6, `組合 ${n} 按鈕尾端壓到 24V 線`);
+    if (p.lampPos === 'lid') check(d.lamp[0] - 27 - 3 > 7, `組合 ${n} 警示燈孔撞到角落柱子`);
+    check(Math.abs((d.LL - 2 * p.skirtT) - (d.OL + 2 * p.lidGap)) < 1e-6, `組合 ${n} 蓋子內寬不對`);
+    check(p.IH + p.lidT > Box.BTN.depth, `組合 ${n} 盒內高度裝不下按鈕`);
+    check(d.btn[0] + Box.BTN.bezel / 2 < d.IL + p.wall, `組合 ${n} 按鈕外圈超出蓋子`);
+  });
+  const d0 = Box.dims(Box.defaults('side'));
+  check(Math.abs(d0.IL - 163.5) < 1e-6 && Math.abs(d0.IW - 147.4) < 1e-6, '預設盒內空間應為 163.5 × 147.4');
+  const data = ctx.getImageData(0, 0, cv.width, cv.height).data; let painted = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i] !== 241 || data[i + 1] !== 245) painted++;
+  check(painted > cv.width * cv.height * 0.08, '預覽圖幾乎是空的');
+  const box = document.getElementById('autotest'); box.style.display = 'block';
+  const u = [...new Set(fails)];
+  box.innerHTML = u.length ? '❌ 自我檢查失敗：<br>' + u.join('<br>') : `✅ 自我檢查全部通過（${variants.length} 組尺寸：模型封閉、紅白外殼和變壓器都放得進去、各個插孔都通、警示燈孔距 54、燈桿不碰蓋子、補片和燈座對得上、按鈕孔、各個開口、蓋子螺絲孔對得上）`;
+  document.title = (u.length ? 'FAIL ' + u.join('|') : 'PASS') + ' h=' + document.documentElement.scrollHeight;
+}
+</script>
+</body>
+</html>

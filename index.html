@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主機盒：選一個版本</title>
+<style>
+  :root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#f6f7f8;--on:#1e293b;--pick:#2563eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 20px 60px}
+  h1{font-size:26px;margin:0 0 4px} h2{font-size:19px;margin:36px 0 10px}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .card{background:#fff;border:3px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;text-align:left;font:inherit;color:inherit}
+  .card.on{border-color:var(--pick)} .card img{width:100%;display:block;aspect-ratio:3/2;object-fit:cover}
+  .card div{padding:10px 14px 12px} .card b{font-size:16px} .card .big{font-size:21px;font-weight:700;margin-top:2px}
+  .sim{display:grid;grid-template-columns:1fr 290px;gap:14px;align-items:start}
+  #view{border-radius:14px;overflow:hidden;background:#7d888c;aspect-ratio:5/3} #view canvas{display:block;cursor:grab}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .grp{font-size:13px;color:var(--muted);margin:12px 0 5px} .grp:first-child{margin-top:0}
+  .btns{display:flex;gap:6px;flex-wrap:wrap}
+  .btn{border:1px solid #cbd5e1;background:#fff;color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:14px;cursor:pointer}
+  .btn.on{background:var(--on);color:#fff;border-color:var(--on)} .btn.green{background:#16a34a;color:#fff;border-color:#16a34a}
+  .btn.blue{background:var(--pick);color:#fff;border-color:var(--pick);padding:9px 16px;font-size:15px}
+  .panel label{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:3px 0;gap:8px}
+  select{font:inherit;font-size:14px;padding:5px;border:1px solid #cbd5e1;border-radius:8px} input[type=range]{width:100%}
+  .live{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+  .live div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted)} .live b{display:block;font-size:18px;color:var(--ink)}
+  .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px} .shots figure{margin:0;font-size:12px;text-align:center;cursor:zoom-in} .shots img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:9px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;table-layout:fixed}
+  th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;font-size:14px;vertical-align:top} th{background:#eef1f4} td.on,th.on{background:#eff6ff} td:first-child{color:var(--muted)}
+  .final{background:#fff;border:3px solid var(--pick);border-radius:14px;padding:16px 18px} .final pre{background:#f1f5f9;border-radius:10px;padding:12px;font:14px/1.7 -apple-system,"PingFang TC",sans-serif;white-space:pre-wrap;margin:10px 0}
+  dialog{border:0;padding:0;background:none;max-width:94vw} dialog img{max-width:94vw;max-height:90vh;border-radius:12px;display:block} dialog::backdrop{background:rgba(0,0,0,.75)}
+  @media (max-width:900px){.cards,.sim{grid-template-columns:1fr}.shots,.live{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>主機盒：選一個版本</h1>
+<p class="muted" style="margin:0">差別在警示燈的底座放哪裡。變壓器、樹莓派（連同紅白外殼）、繼電器板都裝在盒子裡。點一張卡片，下面的模擬、圖片、規格都會跟著換。</p>
+<div class="cards" id="cards"></div>
+
+<h2>模擬看看：<span class="vname"></span></h2>
+<div class="sim">
+  <div>
+    <div id="view"></div>
+    <div class="live" id="live"></div>
+  </div>
+  <div class="panel">
+    <div class="grp">盒子四面</div>
+    <div class="btns" id="gVent"><button class="btn" data-v="1">有散熱孔</button><button class="btn" data-v="0">整面實心</button></div>
+    <p class="small" id="hot" style="margin:6px 0 0;color:#b45309;display:none">裡面有變壓器和沒有風扇的樹莓派，實心會比較熱。裝好先量溫度再正式使用。插頭、USB、電源線的開口還是會有。</p>
+    <div class="grp">警示燈</div>
+    <div class="btns" id="gLamp"><button class="btn on" data-v="off">不亮</button><button class="btn" data-v="red">紅燈</button><button class="btn" data-v="yellow">黃燈</button><button class="btn green" id="press">按綠色按鈕</button></div>
+    <div class="grp">打開蓋子</div><input type="range" id="lift" min="0" max="110" value="0">
+    <div class="grp">從哪裡看</div>
+    <div class="btns" id="gGo"><button class="btn" data-go="hero">正面</button><button class="btn" data-go="left">插頭那面</button><button class="btn" data-go="back">背面</button><button class="btn" data-go="seat">燈的底部</button><button class="btn" data-go="inside">裡面</button></div>
+    <div class="grp">改規格</div>
+    <label>顏色<select data-k="color"><option value="white">白</option><option value="gray">灰</option><option value="black">黑</option></select></label>
+    <label>盒內高度<select data-k="IH"></select></label>
+    <label>盒子厚度<select data-k="wall"><option value="2.4">2.4 mm</option><option value="3.2">3.2 mm（較硬）</option></select></label>
+    <label>鎖桌面的固定耳<select data-k="ears"><option value="false">不要</option><option value="true">要</option></select></label>
+    <label>你的印表機平台<select data-k="bed"><option value="0">還不知道</option><option value="180">180 × 180</option><option value="220">220 × 220</option><option value="256">256 × 256</option><option value="300">300 × 300</option></select></label>
+    <button class="btn" id="reset" style="margin-top:8px;width:100%">回到建議的規格</button>
+  </div>
+</div>
+<p class="small muted" style="margin:6px 0 0">拖曳可以轉，滾輪放大縮小。這裡只是模擬，不會動到真的警示燈。</p>
+
+<h2>擬真圖：<span class="vname"></span></h2>
+<div class="shots" id="shots"></div>
+<p class="small muted" style="margin:6px 0 0">電腦算出來的，不是照片。會跟著版本和散熱孔換；顏色、尺寸是白色、建議的規格。點圖可以放大。</p>
+
+<h2>三個版本的規格</h2>
+<table id="cmp"></table>
+<p class="small muted" style="margin:6px 0 0">表格是建議的規格，單位 mm。</p>
+
+<h2>我要這一版</h2>
+<div class="final">
+  <b style="font-size:18px">目前選的：<span class="vname"></span></b>
+  <pre id="spec"></pre>
+  <div class="btns"><button class="btn blue" id="copy">複製規格，貼給 Claude</button><span id="dl" class="btns"></span></div>
+  <p class="small muted" style="margin:10px 0 0">列印檔會照你上面改的規格產生。印之前只要確認<b>印表機平台多大</b>。要改更細的尺寸，到<a id="more" href="design.html">設計頁</a>。</p>
+</div>
+<div id="autotest" class="small" style="display:none;margin-top:16px"></div>
+</div>
+<dialog id="zoom"><img alt=""></dialog>
+
+<script src="psu_box.js"></script><script src="pi_box.js"></script><script src="box3d.js"></script>
+<script>
+const Base = PsuBox, Box = PiBox, $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
+const V = {
+  in: { name: '底座在盒子裡', note: '只有燈桿從蓋子穿出來，最整潔，也最矮',
+    lamp: '鎖在盒底，燈桿穿出蓋子', open: '較麻煩：先拆補片，蓋子舉高約 5.5 公分再往前拉', sd: '要先鬆開燈的底座',
+    screws: 'M3 × 10 四顆、M5 × 20 四顆、M3 × 8 兩顆', heights: [70, 72, 74, 76] },
+  side: { name: '燈在盒子旁邊', note: '開蓋子最方便，燈完全不用動',
+    lamp: '鎖在右後方的燈座，貼近桌面', open: '最方便：鬆 4 顆螺絲就能拿起來，燈不用動', sd: '打開蓋子就拿得到',
+    screws: 'M3 × 10 四顆、M5 × 20 四顆、M3 × 8 兩顆', heights: [60, 65, 70, 75] },
+  lid: { name: '燈在蓋子上', note: '最高，重心也最高，比較容易倒',
+    lamp: '鎖在蓋子上', open: '燈要跟蓋子一起拿起來，裡面的線會被拉到', sd: '打開蓋子就拿得到',
+    screws: 'M3 × 10 四顆、M5 × 12 螺絲＋螺帽四組', heights: [60, 65, 70, 75] }
+};
+const SHOTS = [['hero', '正面'], ['red', '紅燈亮'], ['seat', '燈的底部'], ['inside', '裡面'], ['open', '打開蓋子'], ['left', '插頭那面'], ['back', '背面']];
+const COLOR = { white: '白', gray: '灰', black: '黑' }, cm = v => (v / 10).toFixed(1), KEY = 'boxPick';
+let pick = { pos: 'in', color: 'white', bed: 0, opts: {} }, v3 = null, ticket = 0;
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && V[o.pos]) pick = { ...pick, ...o }; } catch {}
+
+function spec(pos, opts = {}) {
+  const p = Object.assign(Box.defaults(pos), opts), d = Box.dims(p);
+  const parts = Box.prints(p).map(([name, ops]) => { const mesh = Base.build(ops); return { name, mesh, size: mesh.max.map((v, i) => v - mesh.min[i]) }; });
+  return { p, d, parts, W: d.fullL, D: Math.max(d.LW, d.OW + (p.ears ? 2 * Base.EAR.d : 0)), H: d.OH + p.lidT, tall: d.lampZ + Box.LAMP.height,
+    bed: Math.max(...parts.flatMap(q => [q.size[0], q.size[1]])) };
+}
+const BASE = Object.fromEntries(Object.keys(V).map(k => [k, spec(k)]));
+let cur;
+const solid = () => pick.opts.vents === false, img = (pos, f) => `img/render/${pos}/${solid() ? 'solid_' : ''}${f}.jpg`;
+const fit = (s, bed) => { const left = bed - s.bed; return left < 0 ? `❌ 放不下，差 ${(-left).toFixed(1)}` : left < 6 ? `⚠️ 很勉強，兩邊共剩 ${left.toFixed(1)}` : '✅ 放得下'; };
+
+$('cards').innerHTML = Object.entries(V).map(([k, v]) => `<button class="card" data-pos="${k}"><img alt="${v.name}"><div><b>${v.name}</b><div class="big" style="padding:0">總高 ${cm(BASE[k].tall)} 公分</div><span class="small">桌面 ${cm(BASE[k].W)} × ${cm(BASE[k].D)} 公分<br>${v.note}</span></div></button>`).join('');
+const ROWS = [['含燈總高', s => s.tall.toFixed(0)], ['桌面佔用（寬 × 深）', s => `${s.W.toFixed(0)} × ${s.D.toFixed(0)}`], ['盒子高度', s => s.H.toFixed(0)],
+  ['警示燈底座', (s, v) => v.lamp], ['打開蓋子', (s, v) => v.open], ['換記憶卡', (s, v) => v.sd], ['要印幾件', s => `${s.parts.length} 件：${s.parts.map(q => q.name).join('、')}`],
+  ['最大一件', s => { const q = s.parts.reduce((a, b) => a.size[0] * a.size[1] > b.size[0] * b.size[1] ? a : b); return `${q.name} ${q.size[0].toFixed(0)} × ${q.size[1].toFixed(0)}`; }], ['平台至少', s => `${Math.ceil(s.bed)} × ${Math.ceil(s.bed)}`], ['螺絲', (s, v) => v.screws]];
+function table() {
+  const c = k => k === pick.pos ? ' class="on"' : '', rows = [...ROWS]; if (pick.bed) rows.push([`你的 ${pick.bed} 平台`, s => fit(s, pick.bed)]);
+  $('cmp').innerHTML = `<tr><th style="width:17%"></th>${Object.keys(V).map(k => `<th${c(k)}>${V[k].name}</th>`).join('')}</tr>` + rows.map(([n, f]) => `<tr><td>${n}</td>${Object.keys(V).map(k => `<td${c(k)}>${f(BASE[k], V[k])}</td>`).join('')}</tr>`).join('');
+}
+function text() {
+  const s = cur, p = s.p;
+  return `我選：${V[pick.pos].name}\n顏色：${COLOR[pick.color]}\n桌面佔用：${s.W.toFixed(1)} × ${s.D.toFixed(1)} mm，盒高 ${s.H.toFixed(1)} mm，含燈總高 ${s.tall.toFixed(1)} mm\n盒內高度 ${p.IH}、厚度 ${p.wall}、固定耳${p.ears ? '要' : '不要'}\n盒子四面：${p.vents ? '有散熱孔' : '整面實心，沒有散熱孔'}\n樹莓派：連同紅白外殼（${p.caseL} × ${p.caseW}）放進去\n要印：${s.parts.map(q => `${q.name} ${q.size.map(x => x.toFixed(1)).join(' × ')}`).join('；')}\n螺絲：${V[pick.pos].screws}${p.ears ? '、固定耳 M4 四顆' : ''}\n印表機平台：${pick.bed ? `${pick.bed} × ${pick.bed}，${fit(s, pick.bed)}` : '還不知道'}（至少要 ${Math.ceil(s.bed)} × ${Math.ceil(s.bed)}）`;
+}
+function sync() {
+  cur = spec(pick.pos, pick.opts);
+  $$('.card').forEach(b => b.classList.toggle('on', b.dataset.pos === pick.pos)); $$('.vname').forEach(e => e.textContent = V[pick.pos].name);
+  $$('[data-k]').forEach(e => { const k = e.dataset.k;
+    if (k === 'IH') e.innerHTML = V[pick.pos].heights.map(h => `<option value="${h}">${h} mm${h === Box.defaults(pick.pos).IH ? '（建議）' : ''}</option>`).join('');
+    e.value = String(k === 'color' ? pick.color : k === 'bed' ? pick.bed : cur.p[k]); });
+  $$('.card img').forEach((e, i) => { const src = img(Object.keys(V)[i], 'hero'); if (e.getAttribute('src') !== src) e.src = src; });
+  $$('#gVent .btn').forEach(b => b.classList.toggle('on', (b.dataset.v === '0') === solid())); $('hot').style.display = solid() ? 'block' : 'none';
+  $('live').innerHTML = [['含燈總高', cm(cur.tall) + ' 公分'], ['桌面佔用', `${cm(cur.W)} × ${cm(cur.D)} 公分`], ['盒子高度', cm(cur.H) + ' 公分'], ['印表機平台', pick.bed ? fit(cur, pick.bed) : `至少 ${Math.ceil(cur.bed)}`]].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
+  $('spec').textContent = text(); table();
+  $('dl').innerHTML = ''; cur.parts.forEach(q => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = `下載 ${q.name}`; b.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Base.toSTL(q.mesh)], { type: 'model/stl' })); a.download = `主機盒_${V[pick.pos].name}${solid() ? '_實心' : ''}_${q.name}.stl`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }; $('dl').appendChild(b); });
+  $('more').href = 'design.html?pos=' + pick.pos;
+  try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch {}
+}
+function shots() {
+  $('shots').innerHTML = SHOTS.map(([f, n]) => `<figure><img src="${img(pick.pos, f)}" alt="${n}">${n}</figure>`).join('');
+  $$('#shots figure').forEach(f => f.onclick = () => { $('zoom').firstElementChild.src = f.firstElementChild.src; $('zoom').showModal(); });
+}
+$('zoom').onclick = () => $('zoom').close();
+const markLamp = v => $$('#gLamp [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+async function build(keepCam) {               // 換版本或改尺寸：重做 3D
+  const t = ++ticket, cam = keepCam && v3 ? v3.getCam() : null, lamp = v3 ? v3.st.lamp : 'off';
+  const old = v3; v3 = null; if (old) old.stop();
+  const n = await startView($('view'), pick.pos, pick.opts);
+  if (t !== ticket) { n.stop(); return; }
+  v3 = n; v3.color(pick.color); v3.lamp(lamp); v3.onlamp = () => markLamp('off'); if (cam) v3.setCam(cam); $('lift').value = 0;
+}
+const choose = pos => { pick.pos = pos; delete pick.opts.IH;   /* 每版建議的高度不同，其他選的留著 */ sync(); shots(); return build(false); };
+$$('.card').forEach(b => b.onclick = () => choose(b.dataset.pos));
+$$('[data-k]').forEach(e => e.onchange = () => {
+  const k = e.dataset.k, v = e.value;
+  if (k === 'color') { pick.color = v; if (v3) v3.color(v); return sync(); }
+  if (k === 'bed') { pick.bed = +v; return sync(); }
+  pick.opts[k] = k === 'ears' ? v === 'true' : +v; sync(); build(true);
+});
+$('reset').onclick = () => { pick.opts = {}; pick.color = 'white'; sync(); shots(); build(true); };
+$$('#gVent .btn').forEach(b => b.onclick = () => { if (b.dataset.v === '0') pick.opts.vents = false; else delete pick.opts.vents; sync(); shots(); build(true); });
+$$('#gLamp [data-v]').forEach(b => b.onclick = () => { if (v3) { v3.lamp(b.dataset.v); markLamp(b.dataset.v); } });
+$('press').onclick = () => v3 && v3.press(); $('lift').oninput = () => v3 && v3.lift(+$('lift').value);
+$$('[data-go]').forEach(b => b.onclick = () => { if (v3) { v3.go(b.dataset.go); $('lift').value = 0; } });
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('spec').textContent); $('copy').textContent = '已複製 ✓'; } catch { getSelection().selectAllChildren($('spec')); $('copy').textContent = '已選取，按 ⌘C 複製'; } setTimeout(() => $('copy').textContent = '複製規格，貼給 Claude', 2500); };
+
+const q = new URLSearchParams(location.search), auto = q.get('autotest') === '1';
+if (auto) pick = { pos: 'in', color: 'white', bed: 0, opts: {} };
+if (V[q.get('pos')]) { pick.pos = q.get('pos'); pick.opts = {}; }
+sync(); shots();
+build(false).then(async () => {
+  if (!auto) return;
+  const fails = [], ok = (c, m) => { if (!c) fails.push(m); }, wait = ms => new Promise(r => setTimeout(r, ms));
+  const set = (k, v) => { const e = document.querySelector(`[data-k=${k}]`); e.value = v; e.onchange(); };
+  const ready = async () => { for (let i = 0; i < 80 && !v3; i++) await wait(100); await wait(150); const c = document.querySelectorAll('#view canvas'); ok(c.length === 1, '3D 畫面應該只有一個，現在 ' + c.length); ok(c[0] && c[0].toDataURL('image/jpeg').length > 15000, pick.pos + ' 的 3D 是空的'); };
+  const want = { in: ['260.4', '185.3 × 176.3', 3], side: ['269.0', '244.9 × 156.7', 3], lid: ['313.4', '172.8 × 156.7', 2] };
+  for (const pos of ['side', 'lid', 'in']) {
+    document.querySelector(`.card[data-pos=${pos}]`).click(); await ready();
+    const t = $('spec').textContent; ok(t.includes(V[pos].name) && t.includes(want[pos][0]) && t.includes(want[pos][1]), pos + ' 規格不對：' + t); ok($('dl').children.length === want[pos][2], pos + ' 下載按鈕數不對');
+    for (const f of $$('#shots img')) { if (!f.complete) await new Promise(r => f.onload = f.onerror = r); ok(f.naturalWidth > 0, `${pos} 少圖 ${f.alt}`); }
+    for (const h of V[pos].heights) { const s = spec(pos, { IH: h, wall: 3.2, ears: true }); ok(s.parts.every(q => q.mesh.badEdges === 0), `${pos} 高度 ${h} 模型沒封閉`); }
+  }
+  ok($$('.card img').every(i => i.naturalWidth > 0), '卡片少圖');
+  // 整面實心：三個版本都切得過去、換版本時保留，牆上真的沒有縫，模型封閉
+  document.querySelector('#gVent [data-v="0"]').click(); await ready();
+  for (const pos of ['side', 'lid', 'in']) {
+    document.querySelector(`.card[data-pos=${pos}]`).click(); await ready();
+    ok(cur.p.vents === false && v3.P.vents === false && $('spec').textContent.includes('整面實心'), pos + ' 沒有切成實心');
+    const bo = Box.bodyOps(cur.p), w = cur.p.wall, d = cur.d; let holes = 0;
+    for (let x = 1; x < d.OL; x += 1) for (const z of [15, 30, 50]) if (!Base.isSolid(bo, x, w / 2, z)) holes++;
+    for (let x = w + d.caseR + 1; x < d.OL; x += 1) for (const z of [15, 30, 50]) if (!Base.isSolid(bo, x, d.OW - w / 2, z)) holes++;
+    for (let y = 1; y < d.OW; y += 1) for (const z of [30, 50]) if (!Base.isSolid(bo, d.OL - w / 2, y, z)) holes++;
+    ok(holes === 0, `${pos} 實心版牆上還有洞 ${holes}`); ok(cur.parts.every(q => q.mesh.badEdges === 0), pos + ' 實心版沒封閉');
+    if (!q.get('noimg')) for (const f of [...$$('#shots img'), ...$$('.card img')]) { if (!f.complete) await new Promise(r => f.onload = f.onerror = r); ok(f.naturalWidth > 0, `${pos} 實心版少圖 ${f.alt}`); }
+  }
+  document.querySelector('#gVent [data-v="1"]').click(); await ready(); ok(cur.p.vents === true, '切不回有散熱孔');
+  set('IH', '74'); await ready(); ok(cur.p.IH === 74 && v3.P.IH === 74 && $('spec').textContent.includes('盒內高度 74'), '改高度沒有生效'); ok(Math.abs(cur.H - 79.4) < 0.01, '盒高沒跟著變');
+  set('ears', 'true'); await ready(); ok($('spec').textContent.includes('M4 四顆'), '固定耳沒有生效');
+  set('bed', '180'); ok($('cmp').textContent.includes('你的 180 平台'), '平台沒有加進表格'); set('color', 'gray'); ok(v3.st.color === 'gray', '顏色沒換');
+  document.querySelector('#gLamp [data-v=red]').click(); ok(v3.st.lamp === 'red', '紅燈沒亮'); $('press').click(); ok(v3.st.lamp === 'off', '按下按鈕燈沒滅');
+  $('reset').click(); await ready(); ok(cur.p.IH === 70 && !cur.p.ears && pick.color === 'white', '沒回到建議規格');
+  if (q.get('solid')) { document.querySelector('#gVent [data-v="0"]').click(); await ready(); }
+  set('bed', '220'); if (q.get('show')) { document.querySelector(`.card[data-pos=${q.get('show')}]`).click(); await ready(); }
+  if (q.get('lift')) { v3.go('open'); } if (q.get('lamp')) v3.lamp(q.get('lamp')); await wait(200);
+  localStorage.removeItem(KEY);
+  const a = $('autotest'); a.style.display = 'block'; a.textContent = fails.length ? '❌ ' + [...new Set(fails)].join('、') : '✅ 自我檢查全部通過';
+  document.title = (fails.length ? 'FAIL ' + [...new Set(fails)].join('|') : 'PASS') + ' h=' + document.documentElement.scrollHeight;
+});
+</script>
+</body>
+</html>
