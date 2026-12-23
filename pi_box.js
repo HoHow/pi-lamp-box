@@ -6,13 +6,16 @@
   const LAMP = { foot: 70, pitch: 54, hole: 5.5, height: 243, body: 50 };
   const CORNER = { size: 7, pilot: 2.6, depth: 16, lidHole: 3.6 };   // 鎖蓋子：M3 自攻螺絲
   const CASE = { L: 98.5, W: 70.3, H: 25, usbEnd: 5.4, sdEnd: 8.1, side: 7.15, boardTop: 8.1, tab: 2, tabH: 8, clr: 0.4 };   // 紅白外殼與盒底擋片
-  const SEAT = { size: 74, wall: 2.4, gap: 0.3, post: 15.2, pilot: 4.2, pilotDepth: 18,   // 燈座：四角柱子鎖警示燈，M5 自攻螺絲
+  const SEAT = { size: 74, wall: 3.2, gap: 0.3, post: 15.2, pilot: 4.2, pilotDepth: 18,   // 燈座：四角柱子鎖警示燈，M5 自攻螺絲
     tabD: 10, tabW: 36, tabT: 6, clr: 0.3, floor: 3, screwX: 5.5, screwY: 12 };              // 盒身伸出一片舌頭，燈座壓在上面用 2 顆 M3 鎖
   // 底座在盒內：蓋子開槽到後緣才套得進燈桿（燈頭 ø50 比槽寬），後面用補片蓋住
   // 燈桿離底座 40 的地方是半徑 22.6、厚 ±11.6 的關節圓盤，50 以上是半徑 13.5 的桿子（日機尺寸圖＋照片）
   const NECK = { r: 13.5, discR: 22.6, discT: 11.6, discZ: 40 };
-  const IN = { margin: 4.5, post: 12, pilot: 4.2, slot: 18, front: 15, capW: 26, capT: 2.4, u: 14.5, boss: 22, bossY: 24, fit: 0.3 };
+  const IN = { margin: 4.5, post: 12, pilot: 4.2, slot: 18, front: 15, capW: 26, capT: 3, u: 14.5, boss: 22, bossY: 24, fit: 0.3 };
   const BTN = { bezel: 45, depth: 54 };                               // 按鈕外圈直徑、面板下方長度
+
+  // 盒子厚度三種：牆、底、蓋子裙邊、蓋子一起變（12-23 怕邊緣太脆弱，預設從 2.4 改 3.6）。都往外加，盒內空間不變
+  const THICK = { 2.4: { wall: 2.4, floor: 2.4, skirtT: 2, lidT: 3 }, 3.6: { wall: 3.6, floor: 3.2, skirtT: 3.2, lidT: 4 }, 4.8: { wall: 4.8, floor: 4, skirtT: 4, lidT: 5 } };
 
   function defaults(pos) {
     pos = pos || 'in';
@@ -25,8 +28,7 @@
       free: 64,               // 外殼右邊留給按鈕、端子台、線的長度
       wireGap: 7.5,           // 插電源、螢幕線那一側，外殼到牆的距離（避開角落的螺絲柱）
       hdrGap: 0.6, endGap: 1, // 另一側（隔板那邊）、USB 那端的距離
-      wall: 2.4, floor: 2.4,
-      lidT: 3, skirt: 6, skirtT: 2, lidGap: 0.25,
+      ...THICK[3.6], skirt: 6, lidGap: 0.25,
       btnD: 24,               // 按鈕螺牙直徑（孔會再大 0.6）；照片讀到 22～24，取 24 兩種都穿得過
       cableW: 14,             // 警示燈出線孔（正方形邊長）
       lampPos: pos, seatH: 26,   // 燈的位置、旁邊燈座的高度
@@ -230,6 +232,6 @@
     };
   }
 
-  const api = { defaults, dims, lidXY, bodyOps, lidOps, seatOps, capOps, capX, prints, ghosts, caseTabs, cornerCenters, PI, CASE, LAMP, CORNER, BTN, SEAT, IN, NECK };
+  const api = { defaults, dims, lidXY, bodyOps, lidOps, seatOps, capOps, capX, prints, ghosts, caseTabs, cornerCenters, PI, CASE, LAMP, CORNER, BTN, THICK, SEAT, IN, NECK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PiBox = api;
 })(typeof window !== 'undefined' ? window : this);
