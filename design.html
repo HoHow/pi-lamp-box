@@ -81,7 +81,7 @@
     <div class="grp">要你量的（mm）</div>
     <div class="row">按鈕螺牙直徑 <input type="number" data-p="btnD" step="0.5" min="16"></div>
     <div class="row">盒內高度 <input type="number" data-p="IH" step="1" min="55"></div>
-    <div class="row">外殼右邊的空間 <input type="number" data-p="free" step="0.5" min="64"></div>
+    <div class="row">外殼右邊的空間 <input type="number" data-p="free" step="0.5" min="74"></div>
     <div class="grp">盒子</div>
     <div class="row">壁厚 <input type="number" data-p="wall" step="0.4" min="1.6"></div>
     <div class="row">蓋子厚 <input type="number" data-p="lidT" step="0.5" min="2"></div>
@@ -115,7 +115,7 @@
     <tr><th>項目</th><th>用的數字</th><th>來源</th></tr>
     <tr><td>警示燈底座的螺絲孔</td><td>4 個 ø5.5，排成 54 × 54 mm 的正方形；底座寬 70；總高 243</td><td>✅ 日機官網尺寸圖</td></tr>
     <tr><td>樹莓派 5 的板子與固定孔</td><td>85 × 56；孔距 58 × 49、離邊 3.5、孔徑 2.7</td><td>✅ 樹莓派官方機構圖</td></tr>
-    <tr><td>變壓器</td><td>110 × 65 × 40，四周各留 1</td><td>✅ 你量的</td></tr>
+    <tr><td>變壓器</td><td>110 × 65 × 40，左右各留 2，前後約 1</td><td>✅ 你量的</td></tr>
     <tr><td>變壓器的電源插座位置</td><td>24V 線的對面那一端、正中央，窗開 36 × 36</td><td>✅ 你的照片</td></tr>
     <tr><td>樹莓派紅白外殼</td><td>98.5 × 70.3（最寬處）</td><td>✅ 樹莓派官方產品說明（寫明是大約值）。每邊留 0.4 以上</td></tr>
     <tr><td>外殼上插孔的位置</td><td>板子頂面離桌面 8.1、記憶卡端離外殼邊 8.1</td><td>🟡 從官方圖按比例量的，約 ±0.5。盒子的窗都開得比孔大</td></tr>
@@ -327,7 +327,7 @@ if (qs.get('view') && VIEWS[qs.get('view')]) setView(qs.get('view'));
 if (qs.get('autotest') === '1') {
   const fails = [], check = (c, m) => { if (!c) fails.push(m); };
   const sd = v => ({ lampPos: 'side', ...v });
-  const variants = [{}, { ears: true, IH: 76 }, { wall: 3.2, free: 80, psuL: 114 }, sd(), sd({ ears: true }), sd({ vents: false }), sd({ btnD: 28, IH: 75, free: 74, wall: 3.2 }), sd({ caseL: 100, caseW: 72, IH: 58, cableW: 8 }), sd({ psuL: 115, psuW: 70, psuH: 42, free: 71 }), sd({ seatH: 30, wall: 3.2 }), { lampPos: 'lid' }, { lampPos: 'lid', caseL: 100, caseW: 72, IH: 58, cableW: 8 }];
+  const variants = [{}, { ears: true, IH: 76 }, { wall: 3.2, free: 80, psuL: 114 }, sd(), sd({ ears: true }), sd({ vents: false }), sd({ btnD: 28, IH: 75, free: 76, wall: 3.2 }), sd({ caseL: 100, caseW: 72, IH: 58, cableW: 8 }), sd({ psuL: 115, psuW: 70, psuH: 42, free: 80 }), sd({ seatH: 30, wall: 3.2 }), { lampPos: 'lid' }, { lampPos: 'lid', caseL: 100, caseW: 72, IH: 58, cableW: 8 }];
   variants.forEach((v, n) => {
     const p = Object.assign(Box.defaults(v.lampPos), v), d = Box.dims(p), w = p.wall, f = p.floor;
     const bo = Box.bodyOps(p), lo = Box.lidOps(p), b = Base.build(bo), l = Base.build(lo);
@@ -402,6 +402,7 @@ if (qs.get('autotest') === '1') {
     // 按鈕、警示燈底座、出線槽都在蓋子範圍內，而且彼此不重疊
     if (p.lampPos === 'lid') check(d.lamp[0] + 35 < d.btn[0] - Box.BTN.bezel / 2 && d.lamp[1] - 35 > d.zoneY - 2, `組合 ${n} 警示燈底座和按鈕外圈重疊`);
     check(d.btn[0] - 20 > d.psuEnd + 3.4 - 6 && d.btn[1] + 16 < d.zoneY - 2 + 0.01, `組合 ${n} 按鈕螺帽碰到蓋子的肋`);
+    check(d.btn[0] + Box.BTN.tail <= d.IL - 2, `組合 ${n} 按鈕接線碰到右牆`);
     check(d.btn[1] - 3 > d.psuY / 2 + 6, `組合 ${n} 按鈕尾端壓到 24V 線`);
     if (p.lampPos === 'lid') check(d.lamp[0] - 27 - 3 > 7, `組合 ${n} 警示燈孔撞到角落柱子`);
     check(Math.abs((d.LL - 2 * p.skirtT) - (d.OL + 2 * p.lidGap)) < 1e-6, `組合 ${n} 蓋子內寬不對`);
@@ -409,7 +410,7 @@ if (qs.get('autotest') === '1') {
     check(d.btn[0] + Box.BTN.bezel / 2 < d.IL + p.wall, `組合 ${n} 按鈕外圈超出蓋子`);
   });
   const d0 = Box.dims(Box.defaults('side'));
-  check(Math.abs(d0.IL - 163.5) < 1e-6 && Math.abs(d0.IW - 147.4) < 1e-6, '預設盒內空間應為 163.5 × 147.4');
+  check(Math.abs(d0.IL - 173.5) < 1e-6 && Math.abs(d0.IW - 149.4) < 1e-6, '預設盒內空間應為 173.5 × 149.4');
   const data = ctx.getImageData(0, 0, cv.width, cv.height).data; let painted = 0;
   for (let i = 0; i < data.length; i += 4) if (data[i] !== 241 || data[i + 1] !== 245) painted++;
   check(painted > cv.width * cv.height * 0.08, '預覽圖幾乎是空的');

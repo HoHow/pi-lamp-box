@@ -50,7 +50,7 @@
   </div>
   <div class="panel">
     <div class="grp">盒子四面</div>
-    <div class="btns" id="gVent"><button class="btn" data-v="1">有散熱孔</button><button class="btn" data-v="0">整面實心</button></div>
+    <div class="btns" id="gVent"><button class="btn" data-v="1">有散熱孔</button><button class="btn" data-v="back">正面實心</button><button class="btn" data-v="0">整面實心</button></div>
     <p class="small" id="hot" style="margin:6px 0 0;color:#b45309;display:none">裡面有變壓器和沒有風扇的樹莓派，實心會比較熱。裝好先量溫度再正式使用。插頭、USB、電源線的開口還是會有。</p>
     <div class="grp">警示燈</div>
     <div class="btns" id="gLamp"><button class="btn on" data-v="off">不亮</button><button class="btn" data-v="red">紅燈</button><button class="btn" data-v="yellow">黃燈</button><button class="btn green" id="press">按綠色按鈕</button></div>
@@ -114,7 +114,8 @@ function spec(pos, opts = {}) {
 }
 const BASE = Object.fromEntries(Object.keys(V).map(k => [k, spec(k)]));
 let cur;
-const solid = () => pick.opts.vents === false, img = (pos, f) => `img/render/${pos}/${solid() ? 'solid_' : ''}${f}.jpg`;
+const VENT = { 1: ['', '四面都有散熱孔', undefined], back: ['front_', '正面實心，後面和右側有散熱孔', 'back'], 0: ['solid_', '整面實心，沒有散熱孔', false] };
+const vent = () => pick.opts.vents === false ? '0' : pick.opts.vents === 'back' ? 'back' : '1', img = (pos, f) => `img/render/${pos}/${vent() === 'back' && f === 'back' ? '' : VENT[vent()][0]}${f}.jpg`;   // 背面看不到正面，共用
 const fit = (s, bed) => { const left = bed - s.bed; return left < 0 ? `❌ 放不下，差 ${(-left).toFixed(1)}` : left < 6 ? `⚠️ 很勉強，兩邊共剩 ${left.toFixed(1)}` : '✅ 放得下'; };
 
 $('cards').innerHTML = Object.entries(V).map(([k, v]) => `<button class="card" data-pos="${k}"><img alt="${v.name}"><div><b>${v.name}</b><div class="big" style="padding:0">總高 ${cm(BASE[k].tall)} 公分</div><span class="small">桌面 ${cm(BASE[k].W)} × ${cm(BASE[k].D)} 公分<br>${v.note}</span></div></button>`).join('');
@@ -127,7 +128,7 @@ function table() {
 }
 function text() {
   const s = cur, p = s.p;
-  return `我選：${V[pick.pos].name}\n顏色：${COLOR[pick.color]}\n桌面佔用：${s.W.toFixed(1)} × ${s.D.toFixed(1)} mm，盒高 ${s.H.toFixed(1)} mm，含燈總高 ${s.tall.toFixed(1)} mm\n盒內高度 ${p.IH}、牆厚 ${p.wall}、底厚 ${p.floor}、蓋子厚 ${p.lidT}、蓋子邊緣厚 ${p.skirtT}、固定耳${p.ears ? '要' : '不要'}\n盒子四面：${p.vents ? '有散熱孔' : '整面實心，沒有散熱孔'}\n樹莓派：連同紅白外殼（${p.caseL} × ${p.caseW}）放進去\n要印：${s.parts.map(q => `${q.name} ${q.size.map(x => x.toFixed(1)).join(' × ')}`).join('；')}\n螺絲：${V[pick.pos].screws}${p.ears ? '、固定耳 M4 四顆' : ''}\n印表機平台：${pick.bed ? `${pick.bed} × ${pick.bed}，${fit(s, pick.bed)}` : '還不知道'}（至少要 ${Math.ceil(s.bed)} × ${Math.ceil(s.bed)}）`;
+  return `我選：${V[pick.pos].name}\n顏色：${COLOR[pick.color]}\n桌面佔用：${s.W.toFixed(1)} × ${s.D.toFixed(1)} mm，盒高 ${s.H.toFixed(1)} mm，含燈總高 ${s.tall.toFixed(1)} mm\n盒內高度 ${p.IH}、牆厚 ${p.wall}、底厚 ${p.floor}、蓋子厚 ${p.lidT}、蓋子邊緣厚 ${p.skirtT}、固定耳${p.ears ? '要' : '不要'}\n盒子四面：${VENT[vent()][1]}\n樹莓派：連同紅白外殼（${p.caseL} × ${p.caseW}）放進去\n要印：${s.parts.map(q => `${q.name} ${q.size.map(x => x.toFixed(1)).join(' × ')}`).join('；')}\n螺絲：${V[pick.pos].screws}${p.ears ? '、固定耳 M4 四顆' : ''}\n印表機平台：${pick.bed ? `${pick.bed} × ${pick.bed}，${fit(s, pick.bed)}` : '還不知道'}（至少要 ${Math.ceil(s.bed)} × ${Math.ceil(s.bed)}）`;
 }
 function sync() {
   cur = spec(pick.pos, pick.opts);
@@ -136,10 +137,10 @@ function sync() {
     if (k === 'IH') e.innerHTML = V[pick.pos].heights.map(h => `<option value="${h}">${h} mm${h === Box.defaults(pick.pos).IH ? '（建議）' : ''}</option>`).join('');
     e.value = String(k === 'color' ? pick.color : k === 'bed' ? pick.bed : cur.p[k]); });
   $$('.card img').forEach((e, i) => { const src = img(Object.keys(V)[i], 'hero'); if (e.getAttribute('src') !== src) e.src = src; });
-  $$('#gVent .btn').forEach(b => b.classList.toggle('on', (b.dataset.v === '0') === solid())); $('hot').style.display = solid() ? 'block' : 'none';
+  $$('#gVent .btn').forEach(b => b.classList.toggle('on', b.dataset.v === vent())); $('hot').style.display = vent() === '0' ? 'block' : 'none';
   $('live').innerHTML = [['含燈總高', cm(cur.tall) + ' 公分'], ['桌面佔用', `${cm(cur.W)} × ${cm(cur.D)} 公分`], ['盒子高度', cm(cur.H) + ' 公分'], ['印表機平台', pick.bed ? fit(cur, pick.bed) : `至少 ${Math.ceil(cur.bed)}`]].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
   $('spec').textContent = text(); table();
-  $('dl').innerHTML = ''; cur.parts.forEach(q => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = `下載 ${q.name}`; b.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Base.toSTL(q.mesh)], { type: 'model/stl' })); a.download = `主機盒_${V[pick.pos].name}${solid() ? '_實心' : ''}_${q.name}.stl`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }; $('dl').appendChild(b); });
+  $('dl').innerHTML = ''; cur.parts.forEach(q => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = `下載 ${q.name}`; b.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Base.toSTL(q.mesh)], { type: 'model/stl' })); a.download = `主機盒_${V[pick.pos].name}${{ 1: '', back: '_正面實心', 0: '_整面實心' }[vent()]}_${q.name}.stl`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }; $('dl').appendChild(b); });
   $('more').href = 'design.html?pos=' + pick.pos;
   try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch {}
 }
@@ -166,7 +167,7 @@ $$('[data-k]').forEach(e => e.onchange = () => {
   sync(); build(true);
 });
 $('reset').onclick = () => { pick.opts = {}; pick.color = 'white'; sync(); shots(); build(true); };
-$$('#gVent .btn').forEach(b => b.onclick = () => { if (b.dataset.v === '0') pick.opts.vents = false; else delete pick.opts.vents; sync(); shots(); build(true); });
+$$('#gVent .btn').forEach(b => b.onclick = () => { const v = VENT[b.dataset.v][2]; if (v === undefined) delete pick.opts.vents; else pick.opts.vents = v; sync(); shots(); build(true); });
 $$('#gLamp [data-v]').forEach(b => b.onclick = () => { if (v3) { v3.lamp(b.dataset.v); markLamp(b.dataset.v); } });
 $('press').onclick = () => v3 && v3.press(); $('lift').oninput = () => v3 && v3.lift(+$('lift').value);
 $$('[data-go]').forEach(b => b.onclick = () => { if (v3) { v3.go(b.dataset.go); $('lift').value = 0; } });
@@ -181,7 +182,7 @@ build(false).then(async () => {
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); }, wait = ms => new Promise(r => setTimeout(r, ms));
   const set = (k, v) => { const e = document.querySelector(`[data-k=${k}]`); e.value = v; e.onchange(); };
   const ready = async () => { for (let i = 0; i < 80 && !v3; i++) await wait(100); await wait(150); const c = document.querySelectorAll('#view canvas'); ok(c.length === 1, '3D 畫面應該只有一個，現在 ' + c.length); ok(c[0] && c[0].toDataURL('image/jpeg').length > 15000, pick.pos + ' 的 3D 是空的'); };
-  const want = { in: ['261.2', '190.1 × 181.1', 3], side: ['269.0', '248.4 × 161.5', 3], lid: ['315.2', '177.6 × 161.5', 2] };
+  const want = { in: ['261.2', '190.1 × 183.1', 3], side: ['269.0', '258.4 × 163.5', 3], lid: ['315.2', '187.6 × 163.5', 2] };
   for (const pos of ['side', 'lid', 'in']) {
     document.querySelector(`.card[data-pos=${pos}]`).click(); await ready();
     const t = $('spec').textContent; ok(t.includes(V[pos].name) && t.includes(want[pos][0]) && t.includes(want[pos][1]), pos + ' 規格不對：' + t); ok($('dl').children.length === want[pos][2], pos + ' 下載按鈕數不對');
@@ -201,6 +202,17 @@ build(false).then(async () => {
     ok(holes === 0, `${pos} 實心版牆上還有洞 ${holes}`); ok(cur.parts.every(q => q.mesh.badEdges === 0), pos + ' 實心版沒封閉');
     if (!q.get('noimg')) for (const f of [...$$('#shots img'), ...$$('.card img')]) { if (!f.complete) await new Promise(r => f.onload = f.onerror = r); ok(f.naturalWidth > 0, `${pos} 實心版少圖 ${f.alt}`); }
   }
+  // 正面實心：正面沒有縫，後面和右側還有
+  document.querySelector('#gVent [data-v="back"]').click(); await ready();
+  for (const pos of ['side', 'lid', 'in']) {
+    document.querySelector(`.card[data-pos=${pos}]`).click(); await ready();
+    ok(v3.P.vents === 'back' && $('spec').textContent.includes('正面實心'), pos + ' 沒有切成正面實心');
+    const bo = Box.bodyOps(cur.p), w = cur.p.wall, d = cur.d; let front = 0, back = 0, right = 0;
+    for (let x = 1; x < d.OL; x += 1) { if (!Base.isSolid(bo, x, w / 2, 30)) front++; if (x > w + d.caseR && !Base.isSolid(bo, x, d.OW - w / 2, 30)) back++; }
+    for (let y = 1; y < d.OW; y += 1) if (!Base.isSolid(bo, d.OL - w / 2, y, 45)) right++;
+    ok(front === 0 && back > 8 && right > 8, `${pos} 正面實心的孔不對 ${front}/${back}/${right}`); ok(cur.parts.every(q => q.mesh.badEdges === 0), pos + ' 正面實心沒封閉');
+    if (!q.get('noimg')) for (const f of [...$$('#shots img'), ...$$('.card img')]) { if (!f.complete) await new Promise(r => f.onload = f.onerror = r); ok(f.naturalWidth > 0, `${pos} 正面實心少圖 ${f.alt}`); }
+  }
   document.querySelector('#gVent [data-v="1"]').click(); await ready(); ok(cur.p.vents === true, '切不回有散熱孔');
   set('IH', '74'); await ready(); ok(cur.p.IH === 74 && v3.P.IH === 74 && $('spec').textContent.includes('盒內高度 74'), '改高度沒有生效'); ok(Math.abs(cur.H - 81.2) < 0.01, '盒高沒跟著變');
   for (const t of [2.4, 4.8]) { set('wall', String(t)); await ready(); ok(v3.P.skirtT === Box.THICK[t].skirtT && v3.P.lidT === Box.THICK[t].lidT && $('spec').textContent.includes('牆厚 ' + t), '改厚度沒有生效 ' + t); }
@@ -208,7 +220,7 @@ build(false).then(async () => {
   set('bed', '180'); ok($('cmp').textContent.includes('你的 180 平台'), '平台沒有加進表格'); set('color', 'gray'); ok(v3.st.color === 'gray', '顏色沒換');
   document.querySelector('#gLamp [data-v=red]').click(); ok(v3.st.lamp === 'red', '紅燈沒亮'); $('press').click(); ok(v3.st.lamp === 'off', '按下按鈕燈沒滅');
   $('reset').click(); await ready(); ok(cur.p.IH === 70 && !cur.p.ears && pick.color === 'white', '沒回到建議規格');
-  if (q.get('solid')) { document.querySelector('#gVent [data-v="0"]').click(); await ready(); }
+  if (VENT[q.get('vent')]) { document.querySelector(`#gVent [data-v="${q.get('vent')}"]`).click(); await ready(); }
   set('bed', '220'); if (q.get('show')) { document.querySelector(`.card[data-pos=${q.get('show')}]`).click(); await ready(); }
   if (q.get('lift')) { v3.go('open'); } if (q.get('lamp')) v3.lamp(q.get('lamp')); await wait(200);
   localStorage.removeItem(KEY);

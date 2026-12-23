@@ -12,7 +12,7 @@
   // 燈桿離底座 40 的地方是半徑 22.6、厚 ±11.6 的關節圓盤，50 以上是半徑 13.5 的桿子（日機尺寸圖＋照片）
   const NECK = { r: 13.5, discR: 22.6, discT: 11.6, discZ: 40 };
   const IN = { margin: 4.5, post: 12, pilot: 4.2, slot: 18, front: 15, capW: 26, capT: 3, u: 14.5, boss: 22, bossY: 24, fit: 0.3 };
-  const BTN = { bezel: 45, depth: 54 };                               // 按鈕外圈直徑、面板下方長度
+  const BTN = { bezel: 45, depth: 54, tail: 25 };                               // 按鈕外圈直徑、面板下方長度
 
   // 盒子厚度三種：牆、底、蓋子裙邊、蓋子一起變（12-23 怕邊緣太脆弱，預設從 2.4 改 3.6）。都往外加，盒內空間不變
   const THICK = { 2.4: { wall: 2.4, floor: 2.4, skirtT: 2, lidT: 3 }, 3.6: { wall: 3.6, floor: 3.2, skirtT: 3.2, lidT: 4 }, 4.8: { wall: 4.8, floor: 4, skirtT: 4, lidT: 5 } };
@@ -20,12 +20,12 @@
   function defaults(pos) {
     pos = pos || 'in';
     return Object.assign({
-      psuL: 110, psuW: 65, psuH: 40, psuClr: 1, psuX: 7.5,   // 變壓器長寬高、每邊空隙、離左牆（避開角落的螺絲柱）
+      psuL: 110, psuW: 65, psuH: 40, psuClr: 2, psuX: 7.5,   // 變壓器長寬高、每邊空隙、離左牆（避開角落的螺絲柱）
       divT: 2, divH: 45,      // 隔板厚、高
       acW: 36, acH: 36,       // 電源插頭的窗
       IH: 65,                 // 盒內高度（要比按鈕在蓋子下面的長度大）
       caseL: CASE.L, caseW: CASE.W,   // 樹莓派紅白外殼的長寬
-      free: 64,               // 外殼右邊留給按鈕、端子台、線的長度
+      free: 74,               // 外殼右邊留給按鈕、端子台、線的長度（按鈕尾端連接線要 25，離右牆至少 2）
       wireGap: 7.5,           // 插電源、螢幕線那一側，外殼到牆的距離（避開角落的螺絲柱）
       hdrGap: 0.6, endGap: 1, // 另一側（隔板那邊）、USB 那端的距離
       ...THICK[3.6], skirt: 6, lidGap: 0.25,
@@ -33,7 +33,7 @@
       cableW: 14,             // 警示燈出線孔（正方形邊長）
       lampPos: pos, seatH: 26,   // 燈的位置、旁邊燈座的高度
       lampH: 15,              // 底座在盒內時墊多高（底下要讓線轉彎）
-      vents: true, ears: false
+      vents: true, ears: false   // vents：true 四面都有散熱孔、'back' 正面實心、false 整面實心
     }, pos === 'in' ? { free: 76.5, hdrGap: 20.2, IH: 70 } : {});
   }
 
@@ -101,7 +101,7 @@
     if (p.vents) {
       const z0 = 10, z1 = p.IH - p.skirt - 6;
       if (z1 - z0 >= 8) {
-        for (const x of slitList(12, d.IL - 12, 3, 5)) B(0, x, x + 3, -w, 0, z0, z1);
+        if (p.vents !== 'back') for (const x of slitList(12, d.IL - 12, 3, 5)) B(0, x, x + 3, -w, 0, z0, z1);
         for (const x of slitList(d.caseR + 4, d.IL - 12, 3, 5)) B(0, x, x + 3, d.IW, d.IW + w, z0, z1);
         for (const y of slitList(d.side ? 12 : d.zoneY + 8, d.IW - 10, 3, 5)) {
           const behind = d.side && y + 3 > d.seatY - w - 2;            // 燈座後面那幾條只開上半截
@@ -228,7 +228,7 @@
       btn: box(bx - BTN.bezel / 2, bx + BTN.bezel / 2, by - BTN.bezel / 2, by + BTN.bezel / 2, top, top + 12)
         .concat(box(bx - 18, bx + 18, by - 18, by + 18, top + 12, top + 17))
         .concat(box(bx - p.btnD / 2, bx + p.btnD / 2, by - p.btnD / 2, by + p.btnD / 2, top - BTN.depth + 20, top))
-        .concat(box(bx - 14, bx + 25, by - 8, by + 8, top - BTN.depth, top - BTN.depth + 20))
+        .concat(box(bx - 14, bx + BTN.tail, by - 8, by + 8, top - BTN.depth, top - BTN.depth + 20))
     };
   }
 
