@@ -34,7 +34,7 @@
       cableW: 14,             // 警示燈出線孔（正方形邊長）
       lampPos: pos, seatH: 26,   // 燈的位置、旁邊燈座的高度
       lampH: 15,              // 底座在盒內時墊多高（底下要讓線轉彎）
-      vents: true, ears: false, cable: 'cut'   // vents：true 四面都有散熱孔、'back' 正面實心、false 整面實心。cable：24V 線 'cut' 剪短、'full' 不剪（只影響畫面，不影響列印）
+      vents: true, ears: false, cable: 'full'   // vents：true 四面都有散熱孔、'back' 正面實心、false 整面實心。cable：24V 線 'full' 1 公尺不剪（12-23 定案）、'cut' 剪短（只影響畫面，不影響列印）
     }, pos === 'in' ? { free: 76.5, hdrGap: 20.2, IH: 70 } : {});
   }
 
