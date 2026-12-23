@@ -6,6 +6,7 @@
   const LAMP = { foot: 70, pitch: 54, hole: 5.5, height: 243, body: 50 };
   const CORNER = { size: 7, pilot: 2.6, depth: 16, lidHole: 3.6 };   // 鎖蓋子：M3 自攻螺絲
   const CASE = { L: 98.5, W: 70.3, H: 25, usbEnd: 5.4, sdEnd: 8.1, side: 7.15, boardTop: 8.1, tab: 2, tabH: 8, clr: 0.4 };   // 紅白外殼與盒底擋片
+  const USB = { side: 2, down: 3, up: 20 };                           // USB 窗比板子左右各寬 2、從板面下 3 開到板面上 20
   const SEAT = { size: 74, wall: 3.2, gap: 0.3, post: 15.2, pilot: 4.2, pilotDepth: 18,   // 燈座：四角柱子鎖警示燈，M5 自攻螺絲
     tabD: 10, tabW: 36, tabT: 6, clr: 0.3, floor: 3, screwX: 5.5, screwY: 12 };              // 盒身伸出一片舌頭，燈座壓在上面用 2 顆 M3 鎖
   // 底座在盒內：蓋子開槽到後緣才套得進燈桿（燈頭 ø50 比槽寬），後面用補片蓋住
@@ -33,7 +34,7 @@
       cableW: 14,             // 警示燈出線孔（正方形邊長）
       lampPos: pos, seatH: 26,   // 燈的位置、旁邊燈座的高度
       lampH: 15,              // 底座在盒內時墊多高（底下要讓線轉彎）
-      vents: true, ears: false   // vents：true 四面都有散熱孔、'back' 正面實心、false 整面實心
+      vents: true, ears: false, cable: 'cut'   // vents：true 四面都有散熱孔、'back' 正面實心、false 整面實心。cable：24V 線 'cut' 剪短、'full' 不剪（只影響畫面，不影響列印）
     }, pos === 'in' ? { free: 76.5, hdrGap: 20.2, IH: 70 } : {});
   }
 
@@ -86,8 +87,8 @@
     // 樹莓派外殼的擋片
     for (const [x0, x1, y0, y1] of caseTabs(p)) B(1, x0, x1, y0, y1, 0, CASE.tabH);
     const bt = d.boardTop;
-    // USB／網路孔的窗（x=0 那面牆）
-    B(0, -w, 0, d.piY + 1, d.piY + PI.W - 1, bt - 1, bt + 18);
+    // USB／網路孔的窗（x=0 那面牆）：四周留 2～3.6，一般 USB 插頭的塑膠頭約 16 寬
+    B(0, -w, 0, d.piY - USB.side, d.piY + PI.W + USB.side, bt - USB.down, bt + USB.up);
     // 電源線、HDMI 線的缺口（y 大的那面牆，從上緣開到板子的高度）
     B(0, d.caseR - 42, d.caseR - 11.5, d.IW, d.IW + w, bt - 1, p.IH);
     // 電源插頭的窗（x=0 那面牆，變壓器的插座就在牆後面）
@@ -232,6 +233,62 @@
     };
   }
 
-  const api = { defaults, dims, lidXY, bodyOps, lidOps, seatOps, capOps, capX, prints, ghosts, caseTabs, cornerCenters, PI, CASE, LAMP, CORNER, BTN, THICK, SEAT, IN, NECK };
+  // 變壓器 24V 線的走法（底座在盒內那版）。回傳盒內座標的點，總長（從變壓器出口算到剝線處）剛好等於 length。
+  //   cut＝剪短：多的線在按鈕下面的盒底繞；full＝不剪：捲在變壓器上面
+  // 線粗 6 是從 IMG_4814 的照片比例估的
+  const CABLE = { r: 3, boot: 18, cut: 300, full: 1000 };
+  function curve(ctrl) {                       // 向心 Catmull-Rom，取樣成約 1.5 mm 一點
+    const P = [ctrl[0].map((v, i) => 2 * v - ctrl[1][i]), ...ctrl, ctrl[ctrl.length - 1].map((v, i) => 2 * v - ctrl[ctrl.length - 2][i])], out = [ctrl[0]];
+    const mix = (a, b, ta, tb, t) => a.map((v, i) => ((tb - t) * v + (t - ta) * b[i]) / (tb - ta)), dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+    for (let i = 1; i < P.length - 2; i++) {
+      const [a, b, c, d] = P.slice(i - 1, i + 3), t0 = 0, t1 = t0 + Math.sqrt(dist(a, b)), t2 = t1 + Math.sqrt(dist(b, c)), t3 = t2 + Math.sqrt(dist(c, d)), n = Math.max(2, Math.ceil(dist(b, c) / 1.5));
+      for (let k = 1; k <= n; k++) { const t = t1 + (t2 - t1) * k / n, A = mix(a, b, t0, t1, t), B = mix(b, c, t1, t2, t), C = mix(c, d, t2, t3, t); out.push(mix(mix(A, B, t0, t2, t), mix(B, C, t1, t3, t), t1, t2, t)); }
+    }
+    return out;
+  }
+  const pathLen = q => q.slice(1).reduce((s, v, i) => s + Math.hypot(...v.map((x, k) => x - q[i][k])), 0);
+  function cable24(p, mode) {
+    const d = dims(p), x0 = d.psuEnd, y0 = d.psuY / 2, end = [x0 + 25, d.zoneY - 3, 10], ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    const start = [[x0, y0, 27], [x0 + 9, y0, 27], [x0 + CABLE.boot, y0, 27]];
+    const make = k => {
+      const c = [...start];
+      if (mode === 'full') {                   // 先往前彎上去，在變壓器上面繞 3.5 圈：下層外圈 → 下層內圈 → 上層內圈 → 上層外圈
+        const T = 3.5, W = d.psuY - 8, N = 20, zb = p.psuH + CABLE.r + 0.5, gap = 2 * CABLE.r + 0.8, xr = x0 - 2;
+        c.push([x0 + 25, y0 + 2.4, 27]);
+        for (let i = 0; i <= 8; i++) { const a = Math.PI * (0.5 - i / 8); c.push([x0 + 35 + 17.6 * Math.cos(a), 21.4 + 17.6 * Math.sin(a), 28 + 12.5 * i / 8]); }
+        c.push([x0 + 18, 4, 42.5]);
+        for (let i = 0; i <= T * N; i++) {
+          const t = i / N, ins = gap * (ease((t - 0.86) / 0.14) - ease((t - 2.62) / 0.14)), z = zb + gap * ease((t - 1.74) / 0.14), h = W / 2 - ins, st = k - W;   // 直線段長 st、兩端半圓半徑 h
+          let u = (t % 1) * (2 * st + 2 * Math.PI * h); const cy = d.psuY / 2, xl = xr - W / 2 - st;
+          if (u < st) c.push([xr - W / 2 - u, cy - h, z]);
+          else if ((u -= st) < Math.PI * h) c.push([xl - h * Math.sin(u / h), cy - h * Math.cos(u / h), z]);
+          else if ((u -= Math.PI * h) < st) c.push([xl + u, cy + h, z]);
+          else { u -= st; c.push([xr - W / 2 + h * Math.sin(u / h), cy + h * Math.cos(u / h), z]); }
+        }
+        c.push([x0 - 20, d.psuY - 4, zb + gap], [x0 - 6, d.psuY - 4, zb + gap - 2], [x0 + 6, d.psuY - 4, zb + gap - 10], [x0 + 13, d.psuY - 3.5, 28], [x0 + 18, d.psuY - 3, 16]);
+      } else {                                 // 在按鈕下面的盒底繞將近一圈半
+        const cx = x0 + 31, cy = 30, b = 22.5, N = 14, T = 1.357;
+        c.push([x0 + 25, 36.4, 26.8], [x0 + 32, 38.4, 26.5], [x0 + 41, 36, 26], [x0 + 47.6, 29.4, 25.6], [x0 + 49.8, 21, 25.2]);
+        for (let i = 0; i <= T * N; i++) {
+          const t = i / N, th = -0.9 - t * 2 * Math.PI;
+          c.push([cx + k * Math.cos(th), cy + b * Math.sin(th), 25 - 9.5 * ease(t / 0.42) - 12 * ease((t - 0.8) / 0.45)]);
+        }
+        c.push([x0 + 13, 54, 4.5]);
+      }
+      c.push(end); return curve(c);
+    };
+    let lo = mode === 'full' ? 64 : 12, hi = mode === 'full' ? 130 : 40, want = CABLE[mode === 'full' ? 'full' : 'cut'];
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (pathLen(make(m)) < want) lo = m; else hi = m; }
+    const pts = make(lo); pts.k = lo; return pts;
+  }
+  // 線的長度、最高點、最小彎曲半徑、離自己最近的距離
+  function cableStats(p, pts) {
+    let R = 1e9, self = 1e9, atR, atS; const top = Math.max(...pts.map(q => q[2])) + CABLE.r, S = [0]; for (let i = 1; i < pts.length; i++) S[i] = S[i - 1] + Math.hypot(...pts[i].map((v, k) => v - pts[i - 1][k]));
+    for (let i = 4; i < pts.length - 4; i++) { const a = pts[i - 4], b = pts[i], c = pts[i + 4], l = (u, v) => Math.hypot(...u.map((x, k) => x - v[k])), A = l(b, c), B = l(a, c), C = l(a, b), s = (A + B + C) / 2, ar = Math.sqrt(Math.max(1e-9, s * (s - A) * (s - B) * (s - C))); const q = A * B * C / 4 / ar; if (q < R) { R = q; atR = b; } }
+    for (let i = 0; i < pts.length; i += 2) for (let j = i + 1; j < pts.length; j++) if (S[j] - S[i] > 30) { const q = Math.hypot(...pts[i].map((v, k) => v - pts[j][k])); if (q < self) { self = q; atS = [pts[i], pts[j]]; } }
+    return { length: S[S.length - 1], top, room: p.IH - p.skirt - top, bend: R, self, atR, atS };
+  }
+
+  const api = { USB, CABLE, cable24, cableStats, defaults, dims, lidXY, bodyOps, lidOps, seatOps, capOps, capX, prints, ghosts, caseTabs, cornerCenters, PI, CASE, LAMP, CORNER, BTN, THICK, SEAT, IN, NECK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PiBox = api;
 })(typeof window !== 'undefined' ? window : this);
