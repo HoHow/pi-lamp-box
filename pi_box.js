@@ -13,7 +13,7 @@
   // 燈桿離底座 40 的地方是半徑 22.6、厚 ±11.6 的關節圓盤，50 以上是半徑 13.5 的桿子（日機尺寸圖＋照片）
   const NECK = { r: 13.5, discR: 22.6, discT: 11.6, discZ: 40 };
   const IN = { margin: 4.5, post: 12, pilot: 4.2, slot: 18, front: 15, capW: 26, capT: 3, u: 14.5, boss: 22, bossY: 24, fit: 0.3 };
-  const BTN = { bezel: 45, depth: 54, tail: 25 };                               // 按鈕外圈直徑、面板下方長度
+  const BTN = { bezel: 45, depth: 54, tail: 25, clr: 1, flange: 33, pinR: 14, pin: 2.5 };   // clr：孔比螺牙大多少。外圈背面有一根定位小柱（離中心約 14、粗約 2.5），轉到方孔的角落就放得進去                               // 按鈕外圈直徑、面板下方長度
 
   // 盒子厚度三種：牆、底、蓋子裙邊、蓋子一起變（12-23 怕邊緣太脆弱，預設從 2.4 改 3.6）。都往外加，盒內空間不變
   const THICK = { 2.4: { wall: 2.4, floor: 2.4, skirtT: 2, lidT: 3 }, 3.6: { wall: 3.6, floor: 3.2, skirtT: 3.2, lidT: 4 }, 4.8: { wall: 4.8, floor: 4, skirtT: 4, lidT: 5 } };
@@ -30,7 +30,7 @@
       wireGap: 7.5,           // 插電源、螢幕線那一側，外殼到牆的距離（避開角落的螺絲柱）
       hdrGap: 0.6, endGap: 1, // 另一側（隔板那邊）、USB 那端的距離
       ...THICK[3.6], skirt: 6, lidGap: 0.25,
-      btnD: 24,               // 按鈕螺牙直徑（孔會再大 0.6）；照片讀到 22～24，取 24 兩種都穿得過
+      btnD: 24,               // 按鈕螺牙直徑（孔會再大 1）；IMG_5161、5162、5166 三張照片算出約 23～24
       cableW: 14,             // 警示燈出線孔（正方形邊長）
       lampPos: pos, seatH: 26,   // 燈的位置、旁邊燈座的高度
       lampH: 15,              // 底座在盒內時墊多高（底下要讓線轉彎）
@@ -54,7 +54,7 @@
       caseX, caseY, caseR, boardTop: CASE.boardTop,   // 盒內座標
       piX: caseR - CASE.sdEnd - PI.L, piY: caseY + (p.caseW - PI.W) / 2,   // 板子在盒內的最小角
       lamp: inside ? [IL - IN.margin - LAMP.foot / 2, IW - IN.margin - LAMP.foot / 2] : side ? [seatX + half - p.wall, seatY + half - p.wall] : [caseX + p.caseL / 2, (zoneY + IW) / 2],  // 警示燈中心（盒內座標）
-      btn: [(psuEnd + IL) / 2, zoneY - 19]     // 按鈕中心
+      btn: [(psuEnd + IL) / 2, zoneY - 20]     // 按鈕中心
     };
   }
 
@@ -165,7 +165,7 @@
     const onLid = !d.side && !d.inside;
     if (onLid) for (const dx of [-half, half]) for (const dy of [-half, half]) H(lx + dx, ly + dy, LAMP.hole + 0.3);
     if (onLid) H(lx, ly, p.cableW);                              // 警示燈的線從底座正下方中央出來，孔會被底座蓋住
-    H(d.btn[0], d.btn[1], p.btnD + 0.6);
+    H(d.btn[0], d.btn[1], p.btnD + BTN.clr);
     for (const [cx, cy] of cornerCenters(p)) H(cx, cy, CORNER.lidHole);
     return o;
   }

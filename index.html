@@ -66,7 +66,7 @@ document.querySelectorAll('.part').forEach((e, i) => {
 });
 const big = Math.max(...parts.flatMap(q => q.size.slice(0, 2)));
 $('bed').textContent = `至少 ${Math.ceil(big)} × ${Math.ceil(big)}，建議 220 × 220 以上`;
-$('hole').textContent = `蓋子上 ${(P.btnD + 0.6).toFixed(1)} × ${(P.btnD + 0.6).toFixed(1)} 的方孔，要讓直徑 ${P.btnD} 的螺牙穿過，不能變小`;
+$('hole').textContent = `蓋子上 ${(P.btnD + PiBox.BTN.clr).toFixed(1)} × ${(P.btnD + PiBox.BTN.clr).toFixed(1)} 的方孔，要讓直徑 ${P.btnD} 的螺牙穿過，不能變小`;
 $('fit').textContent = `蓋子套在盒身外面，每邊間隙 ${P.lidGap}`;
 $('cap').textContent = `補片塞進蓋子後面的開口，每邊間隙 ${I.fit}`;
 $('whole').textContent = `裝好後盒子約 ${D.LL.toFixed(0)} × ${D.LW.toFixed(0)} × ${(D.OH + P.lidT).toFixed(0)}。`;
@@ -74,7 +74,7 @@ if (new URLSearchParams(location.search).get('autotest') === '1') addEventListen
   const bad = [], ok = (c, m) => { if (!c) bad.push(m); }, want = { 盒身: '183.2 × 176.2 × 73.2', 蓋子: '190.1 × 183.1 × 10.0', 補片: '52.0 × 61.5 × 13.0' };
   ok(parts.length === 3, '不是三件'); parts.forEach((q, i) => { const e = document.querySelectorAll('.part')[i]; ok(e.textContent.includes(want[q.name]), q.name + ' 尺寸不對'); ok(q.mesh.badEdges === 0, q.name + ' 沒封閉'); ok(q.mesh.min[2] === 0, q.name + ' 沒貼平台');
     { const k = document.createElement('canvas'); k.width = k.height = 60; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(e.querySelector('canvas'), 0, 0, 60, 60); const a = x.getImageData(0, 0, 60, 60).data; let white = 0; for (let j = 0; j < a.length; j += 4) if (a[j] > 225 && a[j + 2] > 215) white++; ok(white > 150, q.name + ' 3D 是空的 ' + white); } const n = PsuBox.toSTL(q.mesh); ok(n.byteLength === 84 + 50 * new DataView(n.buffer || n, n.byteOffset || 0).getUint32(80, true), q.name + ' STL 格式不對'); });
-  ok([...document.images].every(i => i.naturalWidth > 0), '少圖'); ok(document.documentElement.scrollWidth <= innerWidth, '頁面超出寬度');
+  ok($('hole').textContent.includes('25.0 × 25.0'), '按鈕孔不對'); ok([...document.images].every(i => i.naturalWidth > 0), '少圖'); ok(document.documentElement.scrollWidth <= innerWidth, '頁面超出寬度');
   $('autotest').textContent = bad.length ? '❌ ' + bad.join('、') : '✅ 自我檢查通過'; document.title = (bad.length ? 'FAIL ' + bad.join('|') : 'PASS') + ' h=' + document.documentElement.scrollHeight;
 });
 </script>
